@@ -16,6 +16,30 @@ I aim to gain practical experience with REST APIs, PostgreSQL, JPA, authenticati
 - React
 - Python / FastAPI
 
+## T0 – Initial Setup and Learning Note
+
+### Development Environment
+- Operating System: macOS (Apple Silicon)
+- Java: Eclipse Temurin 25.0.3
+- Maven: 3.10.2
+- Git: 2.50.1
+- Code Editor: [Mention your editor]
+
+### What I Completed
+- Reviewed the Sketchverse internship roadmap.
+- Selected T03 – Backend Engineering.
+- Installed and verified Java and Maven.
+- Set up my initial Git repository.
+- Created this README to document my learning journey.
+
+### What I Learned
+I learned how Git repositories help track changes in a project and how Maven manages Java dependencies, builds and tests. I also understood the structure of the Sketchverse internship milestones and the backend skills I need to develop.
+
+### Next Steps
+- Begin strengthening Java and backend fundamentals.
+- Refresh learning on SQL Commands and REST APIs
+- Start learning springboot framework
+
 ## Internship Progress
 
 ### T03-M01: Common Foundation
