@@ -48,8 +48,8 @@ I learned how Git repositories help track changes in a project and how Maven man
 - [✅] Setup checklist and learning note
 
 ### T03-M02: Core Fundamentals
-- [ ] OOP
-- [ ] DSA
+- [✅] OOP
+- [✅] DSA
 - [ ] SQL
 - [ ] HTTP fundamentals
 
