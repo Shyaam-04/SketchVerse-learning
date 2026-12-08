@@ -76,11 +76,3 @@ I learned how Git repositories help track changes in a project and how Maven man
 - [ ] Order dispute operations
 - [ ] Final demonstration
 
-## Daily Learning Log
-Add brief dated entries as you progress.
-
-## Capstone Architecture
-Document architecture decisions and important design trade-offs.
-
-## Evidence
-Add links to milestone deliverables and demonstrations.
