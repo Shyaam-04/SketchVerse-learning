@@ -4,7 +4,7 @@ public class Main {
 
     public static void main(String args[]) {
         Scanner sc = new Scanner(System.in);
-        ArrayList<Merchant> merchants = new ArrayList<>();
+        HashMap<Integer, Merchant> merchants = new HashMap<>();
 
         System.out.println();
         System.out.println();
@@ -41,7 +41,6 @@ public class Main {
                 // adding merchant
                 case 1 -> {
                     System.out.print("Enter merchant ID: ");
-                    boolean duplicate = false;
                     int merchantId;
                     try {
                         merchantId = sc.nextInt();
@@ -52,16 +51,12 @@ public class Main {
                         break;
                     }
                     
-                    for (Merchant merchant : merchants) {
-                        if (merchant.getMerchantId() == merchantId) {
-                            System.out.println("Duplicate merchant ID!");
-                            duplicate = true;
-                            break;
-                        }
-                    }
-                    if (duplicate) {
+                    if(merchants.containsKey(merchantId))
+                    {
+                        System.out.println("Merchant already exists!");
                         break;
                     }
+                    
 
                     sc.nextLine();
                     System.out.print("Enter merchant name: ");
@@ -90,7 +85,7 @@ public class Main {
                     if (!commission_check)
                         break;
 
-                    merchants.add(merchant);
+                    merchants.put(merchantId, merchant);
                     System.out.println("Merchant added successfully");
                     System.out.println();
                 }
@@ -101,8 +96,10 @@ public class Main {
                         break;
                     }
                     System.out.println("All merchants present: ");
-                    for (Merchant merchant : merchants) {
-                        System.out.println(merchant);
+                    for(Integer merchantId: merchants.keySet())
+                    {
+                        System.out.println(merchants.get(merchantId));
+                        System.out.println();
                     }
                     System.out.println();
                 }
@@ -110,21 +107,17 @@ public class Main {
                 // searching merchant by id
                 case 3 -> {
                     System.out.println("Enter merchant id: ");
-                    boolean found = false;
                     try {
                         int id = sc.nextInt();
                         sc.nextLine();
-                        for (Merchant merchant : merchants) {
-                            int merchantId = merchant.getMerchantId();
-                            if (merchantId == id) {
-                                System.out.println(merchant);
-                                found = true;
-                                break;
-                            }
+                        if(merchants.containsKey(id))
+                        {
+                            Merchant merchant = merchants.get(id);
+                            System.out.println(merchant);
                         }
-                        if (!found) {
+                        else
+                        {
                             System.out.println("Merchant not found!");
-
                         }
                         System.out.println();
                     } catch(InputMismatchException e)
@@ -139,24 +132,21 @@ public class Main {
                     System.out.print("Enter merchant id that you want to change commission rate for: ");
                     try {
                         int id = sc.nextInt();
-                        boolean found = false;
-                        for (Merchant merchant : merchants) {
-                            if (merchant.getMerchantId() == id) {
-                                found = true;
-                                System.out.print("Enter new commission rate in %: ");
-                                double rate = sc.nextDouble();
-                                boolean commission_success = merchant.setCommissionRate(rate);
-                                if (commission_success) {
-                                    System.out.println("Merchant commission rate updated successfully!");
-                                    break;
-                                } else {
-                                    System.out.println("Wrong commission rate value!");
-                                }
-                            }
+                        if(merchants.containsKey(id))
+                        {
+                            Merchant merchant = merchants.get(id);
+                            System.out.print("Enter new commission rate: ");
+                            double rate = sc.nextDouble();
+                            boolean correct = merchant.setCommissionRate(rate);
+                            if(correct)
+                                System.out.println("Commission rate updated succesfully!");
+                                
                         }
-                        if (!found) {
+                        else
+                        {
                             System.out.println("Merchant not found!");
                         }
+
                         System.out.println();
                     } catch(InputMismatchException e)
                     {
@@ -171,18 +161,16 @@ public class Main {
                     System.out.print("Enter merchant id that you want to remove: ");
                     try {
                         int id = sc.nextInt();
-                        boolean found = false;
+                        sc.nextLine();
 
                         //using enhanced for loop, might cause exception
-                        for (int i = 0; i < merchants.size(); i++) {
-                            if (merchants.get(i).getMerchantId() == id) {
-                                merchants.remove(i);
-                                found = true;
-                                System.out.println("Removed merchant successfully!");
-                                break;
-                            }
+                        if(merchants.containsKey(id))
+                        {
+                            merchants.remove(id);
+                            System.out.println("Merchant removed successfully!");
                         }
-                        if (!found) {
+                        else
+                        {
                             System.out.println("Merchant not found!");
                         }
                         System.out.println();
