@@ -29,4 +29,13 @@ public class TaskService {
         repo.save(task);
     }
 
+    public void updateTask(Task task, Long taskId)
+    {
+        Task existingTask = repo.findById(taskId).orElse(null);
+        if(existingTask != null)
+        {
+            repo.save(task);
+        }
+    }
+
 }
