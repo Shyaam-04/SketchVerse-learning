@@ -38,4 +38,9 @@ public class TaskService {
         }
     }
 
+    public void deleteTask(Long id)
+    {
+        repo.deleteById(id);
+    }
+
 }
