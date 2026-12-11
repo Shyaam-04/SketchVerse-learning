@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.sketchverse.task_manager_backend.model.Task;
 import com.sketchverse.task_manager_backend.service.TaskService;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/api")
 public class TaskController {
@@ -39,14 +41,14 @@ public class TaskController {
     }
 
     @PostMapping("/tasks")
-    public ResponseEntity<Task> addTask(@RequestBody Task task)
+    public ResponseEntity<Task> addTask(@RequestBody @Valid Task task)
     {
         Task savedTask = service.addTask(task);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedTask);
     }
 
     @PutMapping("/tasks/{taskId}")
-    public ResponseEntity<Task> updateTask(@RequestBody Task task, @PathVariable Long taskId)
+    public ResponseEntity<Task> updateTask(@RequestBody @Valid Task task, @PathVariable Long taskId)
     {
         Task taskToUpdate = service.updateTask(task, taskId);
         return ResponseEntity.ok(taskToUpdate);

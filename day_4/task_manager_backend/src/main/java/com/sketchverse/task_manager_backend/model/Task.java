@@ -13,6 +13,8 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -25,8 +27,11 @@ public class Task {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @NotBlank(message = "Title cannot be empty!")
+    @Size(max = 150, message = "title cannot contain more than 150 characters")
     @Column(nullable = false, length = 150)
     private String title;
+    @Size(max = 1000, message = "Description cannot be more than 1000 characters")
     private String description;
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)

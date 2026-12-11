@@ -51,31 +51,18 @@ public class TaskService {
         Task existingTask = repo.findById(taskId).orElseThrow(()->
             new TaskNotFoundException("Task not found with id: "+taskId)
         );
-        if(task.getTitle() == null || task.getTitle().isBlank())
-        {
-            throw new InvalidTaskInputException("Title cannot be empty!");
-        }
-        if(task.getTitle().length()>150)
-        {
-            throw new InvalidTaskInputException("Length of title should be less than 150 characters");
-        }
-        if(task.getStatus() == null)
-        {
-            task.setStatus(existingTask.getStatus());
-        }
         existingTask.setTitle(task.getTitle());
         existingTask.setDescription(task.getDescription());
         existingTask.setStatus(task.getStatus());
         return repo.save(existingTask);
     }
 
-    public Task deleteTask(Long id)
+    public void deleteTask(Long id)
     {
-        Task taskToBeDeleted = repo.findById(id).orElseThrow(()->
+        repo.findById(id).orElseThrow(()->
             new TaskNotFoundException("Task not found with id: "+id)
         );
         repo.deleteById(id);
-        return taskToBeDeleted;
     }
 
 }
