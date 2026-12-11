@@ -3,6 +3,8 @@ package com.sketchverse.task_manager_backend.controller;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -23,33 +25,38 @@ public class TaskController {
     TaskService service;
 
     @GetMapping("/tasks")
-    public List<Task> getAllTasks()
+    public ResponseEntity<List<Task>> getAllTasks()
     {
-        return service.getAllTasks(); 
+        List<Task> tasks = service.getAllTasks();
+        return ResponseEntity.ok(tasks); 
     }
 
     @GetMapping("/tasks/{taskId}")
-    public Task getTaskById(@PathVariable Long taskId)
+    public ResponseEntity<Task> getTaskById(@PathVariable Long taskId)
     {
-        return service.getTaskById(taskId);
+        Task selectedTask = service.getTaskById(taskId);
+        return ResponseEntity.ok(selectedTask);
     }
 
     @PostMapping("/tasks")
-    public void addTask(@RequestBody Task task)
+    public ResponseEntity<Task> addTask(@RequestBody Task task)
     {
-        service.addTask(task);
+        Task savedTask = service.addTask(task);
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedTask);
     }
 
     @PutMapping("/tasks/{taskId}")
-    public void updateTask(@RequestBody Task task, @PathVariable Long taskId)
+    public ResponseEntity<Task> updateTask(@RequestBody Task task, @PathVariable Long taskId)
     {
-        service.updateTask(task, taskId);
+        Task taskToUpdate = service.updateTask(task, taskId);
+        return ResponseEntity.ok(taskToUpdate);
     }
 
     @DeleteMapping("/tasks/{taskId}")
-    public void deleteTask(@PathVariable Long taskId)
+    public ResponseEntity<Void> deleteTask(@PathVariable Long taskId)
     {
         service.deleteTask(taskId);
+        return ResponseEntity.noContent().build();
     }
     
 }

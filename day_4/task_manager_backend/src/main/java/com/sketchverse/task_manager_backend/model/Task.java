@@ -5,6 +5,7 @@ import java.time.OffsetDateTime;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -33,6 +34,7 @@ public class Task {
 
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
+    //@JsonFormat(shape = Shape.STRING, pattern = "dd-MM-YYYY hh:mm:ss") -> this is for formatting time. (usually preferred to do in the frontend)
     private OffsetDateTime createdAt;
     
     @UpdateTimestamp
