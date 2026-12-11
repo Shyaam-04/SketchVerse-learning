@@ -1,12 +1,16 @@
 package com.sketchverse.task_manager_backend.service;
 
+import java.util.ArrayList;
 import java.util.List;
+
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.sketchverse.task_manager_backend.exception.InvalidTaskInputException;
+import com.sketchverse.task_manager_backend.dto.TaskRequestDTO;
+import com.sketchverse.task_manager_backend.dto.TaskResponseDTO;
 import com.sketchverse.task_manager_backend.exception.TaskNotFoundException;
+import com.sketchverse.task_manager_backend.mapper.TaskMapper;
 import com.sketchverse.task_manager_backend.model.Task;
 import com.sketchverse.task_manager_backend.model.TaskStatus;
 import com.sketchverse.task_manager_backend.repository.TaskRepo;
@@ -17,44 +21,54 @@ public class TaskService {
     @Autowired
     TaskRepo repo;
 
-    public List<Task> getAllTasks()
+    @Autowired
+    TaskMapper taskMapper;
+
+    public List<TaskResponseDTO> getAllTasks()
     {
-        return repo.findAll();
+        List<Task> tasks = repo.findAll();
+        List<TaskResponseDTO> taskList = new ArrayList<>();
+        for(Task task: tasks)
+        {
+            TaskResponseDTO taskReponse = taskMapper.mapTaskToTaskResponse(task);
+            taskList.add(taskReponse);
+        }
+        return taskList;
     }
 
-    public Task getTaskById(Long id)
+    public TaskResponseDTO getTaskById(Long id)
     {
-        return repo.findById(id).orElseThrow(()->
+        Task task = repo.findById(id).orElseThrow(()->
             new TaskNotFoundException("Task not found with id: "+id)
         );
+
+        TaskResponseDTO taskResponse = taskMapper.mapTaskToTaskResponse(task);
+        return taskResponse;
+
     }
 
-    public Task addTask(Task task)
+    public TaskResponseDTO addTask(TaskRequestDTO task)
     {
-        if(task.getTitle() == null || task.getTitle().isBlank())
-        {
-            throw new InvalidTaskInputException("Title should contain a value");
-        }
-        if(task.getTitle().length()>150)
-        {
-            throw new InvalidTaskInputException("Title should be less than 150 characters");
-        }
-        if(task.getStatus() == null)
-        {
-            task.setStatus(TaskStatus.PENDING);
-        }
-        return repo.save(task);
+        Task requestTask = taskMapper.mapTaskRequestToTask(task);
+        Task savedTask = repo.save(requestTask);
+        TaskResponseDTO taskReponse = taskMapper.mapTaskToTaskResponse(savedTask);
+        return taskReponse;
     }
 
-    public Task updateTask(Task task, Long taskId)
+    public TaskResponseDTO updateTask(TaskRequestDTO requestTask, Long taskId)
     {
         Task existingTask = repo.findById(taskId).orElseThrow(()->
-            new TaskNotFoundException("Task not found with id: "+taskId)
+            new TaskNotFoundException("No task with id: "+taskId)
         );
-        existingTask.setTitle(task.getTitle());
-        existingTask.setDescription(task.getDescription());
-        existingTask.setStatus(task.getStatus());
-        return repo.save(existingTask);
+        taskMapper.updateTaskFromTaskRequestDTO(requestTask, existingTask);
+        if(existingTask.getStatus() == null)
+        {
+            existingTask.setStatus(TaskStatus.PENDING);
+        }
+        Task savedTask = repo.save(existingTask);
+        TaskResponseDTO taskResponse = taskMapper.mapTaskToTaskResponse(savedTask);
+        return taskResponse;
+
     }
 
     public void deleteTask(Long id)

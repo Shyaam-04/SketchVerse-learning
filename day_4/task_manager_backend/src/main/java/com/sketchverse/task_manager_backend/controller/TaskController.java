@@ -14,7 +14,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.sketchverse.task_manager_backend.model.Task;
+import com.sketchverse.task_manager_backend.dto.TaskRequestDTO;
+import com.sketchverse.task_manager_backend.dto.TaskResponseDTO;
 import com.sketchverse.task_manager_backend.service.TaskService;
 
 import jakarta.validation.Valid;
@@ -27,30 +28,30 @@ public class TaskController {
     TaskService service;
 
     @GetMapping("/tasks")
-    public ResponseEntity<List<Task>> getAllTasks()
+    public ResponseEntity<List<TaskResponseDTO>> getAllTasks()
     {
-        List<Task> tasks = service.getAllTasks();
+        List<TaskResponseDTO> tasks = service.getAllTasks();
         return ResponseEntity.ok(tasks); 
     }
 
     @GetMapping("/tasks/{taskId}")
-    public ResponseEntity<Task> getTaskById(@PathVariable Long taskId)
+    public ResponseEntity<TaskResponseDTO> getTaskById(@PathVariable Long taskId)
     {
-        Task selectedTask = service.getTaskById(taskId);
+        TaskResponseDTO selectedTask = service.getTaskById(taskId);
         return ResponseEntity.ok(selectedTask);
     }
 
     @PostMapping("/tasks")
-    public ResponseEntity<Task> addTask(@RequestBody @Valid Task task)
+    public ResponseEntity<TaskResponseDTO> addTask(@RequestBody @Valid TaskRequestDTO task)
     {
-        Task savedTask = service.addTask(task);
+        TaskResponseDTO savedTask = service.addTask(task);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedTask);
     }
 
     @PutMapping("/tasks/{taskId}")
-    public ResponseEntity<Task> updateTask(@RequestBody @Valid Task task, @PathVariable Long taskId)
+    public ResponseEntity<TaskResponseDTO> updateTask(@RequestBody @Valid TaskRequestDTO requestTask, @PathVariable Long taskId)
     {
-        Task taskToUpdate = service.updateTask(task, taskId);
+        TaskResponseDTO taskToUpdate = service.updateTask(requestTask, taskId);
         return ResponseEntity.ok(taskToUpdate);
     }
 
