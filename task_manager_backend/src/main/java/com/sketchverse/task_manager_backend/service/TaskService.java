@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.sketchverse.task_manager_backend.dto.TaskRequestDTO;
 import com.sketchverse.task_manager_backend.dto.TaskResponseDTO;
@@ -18,6 +19,7 @@ import com.sketchverse.task_manager_backend.model.User;
 import com.sketchverse.task_manager_backend.model.TaskStatus;
 import com.sketchverse.task_manager_backend.repository.TaskRepo;
 import com.sketchverse.task_manager_backend.repository.UserRepo;
+
 
 @Service
 public class TaskService {
@@ -68,6 +70,11 @@ public class TaskService {
         return tasks;
     }
 
+    //we use @Transactional when we want to make changes to the database and we do 
+    //multiple read write operations inside the service method.
+    //NOTE: for single write, update, delete dont need to use transaction as .save() or .delete()
+    //already have their own transaction proxy with them
+    @Transactional
     public TaskResponseDTO addTask(TaskRequestDTO task)
     {
         User user = userRepo.findById(task.getUserId()).orElseThrow(()->
@@ -80,6 +87,7 @@ public class TaskService {
         return taskReponse;
     }
 
+    @Transactional
     public TaskResponseDTO updateTask(TaskRequestDTO requestTask, Long taskId)
     {
         Task existingTask = repo.findById(taskId).orElseThrow(()->
@@ -102,6 +110,7 @@ public class TaskService {
 
     }
 
+    @Transactional //we read for id and then delete. READ+WRITE
     public void deleteTask(Long id)
     {
         repo.findById(id).orElseThrow(()->

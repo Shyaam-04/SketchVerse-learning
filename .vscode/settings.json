@@ -3,5 +3,6 @@
         "day_4/task_manager_backend/src/main/java/com/sketchverse/task_manager_backend",
         "task_manager_backend/src/main/java/com/sketchverse/task_manager_backend"
     ],
-    "java.compile.nullAnalysis.mode": "automatic"
+    "java.compile.nullAnalysis.mode": "automatic",
+    "java.configuration.updateBuildConfiguration": "interactive"
 }
