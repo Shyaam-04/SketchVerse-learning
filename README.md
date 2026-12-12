@@ -147,13 +147,13 @@ Built a basic Task Manager REST API using Java, Spring Boot, Spring Data JPA and
 
 ### Implemented API Endpoints
 
-| Method | Endpoint              | Functionality           |
-| ------ | --------------------- | ----------------------- |
-| POST   | `/api/tasks`          | Create a task           |
-| GET    | `/api/tasks`          | Retrieve all tasks      |
-| GET    | `/api/tasks/{taskId}` | Retrieve a task by ID   |
-| PUT    | `/api/tasks/{taskId}` | Update an existing task |
-| DELETE | `/api/tasks/{taskId}` | Delete a task           |
+| Method | Endpoint | Functionality |
+|---|---|---|
+| POST | `/api/tasks` | Create a task |
+| GET | `/api/tasks` | Retrieve all tasks |
+| GET | `/api/tasks/{taskId}` | Retrieve a task by ID |
+| PUT | `/api/tasks/{taskId}` | Update an existing task |
+| DELETE | `/api/tasks/{taskId}` | Delete a task |
 
 ### What I Learned
 
@@ -243,7 +243,7 @@ Built a basic Task Manager REST API using Java, Spring Boot, Spring Data JPA and
 
 - Updated GET by ID to return `TaskResponseDTO` instead of the Task entity.
 - Updated GET all to return a list of `TaskResponseDTO` objects.
-- Used MapStruct to convert individual entities into response DTOs.
+- Used MapStruct to convert individual entities into Response DTOs.
 - Learned how Java Streams can simplify collection mapping using `stream()`, `map()` and `toList()`.
 
 **5. Updated POST Endpoint**
@@ -284,6 +284,81 @@ Built a basic Task Manager REST API using Java, Spring Boot, Spring Data JPA and
 - How global exception handling improves consistency in REST APIs.
 - How to return appropriate HTTP status codes for successful operations and errors.
 
+## Day 6 – JPA Relationships, Transactions and Fetch Optimization
+
+### What I Learned
+
+**1. JPA Entity Relationships**
+
+- Understanding bidirectional relationships using `@OneToMany` and `@ManyToOne`.
+- Understanding owning and inverse sides of a relationship.
+- Understanding how `mappedBy` works.
+- Understanding foreign-key mapping using `@JoinColumn`.
+- Learning the importance of maintaining relationships between Java entities and database tables.
+
+**2. Transaction Management**
+
+- Understanding what database transactions are and why they are needed.
+- Learning how `@Transactional` works in Spring.
+- Understanding transaction proxies and how Spring manages transaction boundaries.
+- Learning the difference between `REQUIRED` and `REQUIRES_NEW` propagation.
+- Understanding rollback behaviour for unchecked and checked exceptions.
+- Learning about the self-invocation problem with transactional methods.
+- Understanding when service-level transaction boundaries are necessary.
+
+**3. JPA Fetch Strategies and Hibernate**
+
+- Understanding LAZY and EAGER fetching and their default behaviour.
+- Learning how Hibernate uses proxies and persistent collection wrappers for lazy loading.
+- Understanding lazy initialization and `LazyInitializationException`.
+- Understanding how Hibernate's Persistence Context reuses already-loaded entities.
+- Learning how accessing relationships can trigger additional SQL queries.
+
+**4. Query Optimization**
+
+- Understanding the N+1 query problem and how it affects performance.
+- Learning how `JOIN FETCH` retrieves associated entities together.
+- Introduction to `@EntityGraph` and how it controls relationship fetching for specific repository operations.
+- Understanding DTO Projection and how it retrieves only the required fields.
+- Learning when each approach is useful and why fetch strategies should be chosen according to API requirements.
+
+### What I Implemented
+
+**1. User–Task Relationship**
+
+- Implemented a bidirectional relationship between User and Task.
+- Used `@OneToMany` in the User entity and `@ManyToOne` in the Task entity.
+- Configured the foreign-key relationship using `@JoinColumn`.
+- Used `mappedBy` to identify the owning side of the relationship.
+
+**2. Transaction Management**
+
+- Introduced service-level `@Transactional` boundaries for operations that require transactional consistency.
+- Applied transaction management to task creation, updating and deletion, and user creation.
+- Understood the importance of atomicity when multiple database operations form one business operation.
+
+**3. Fetch Strategy**
+
+- Changed the `Task.user` relationship to `FetchType.LAZY`.
+- Understood how Hibernate delays retrieving associated entities until required.
+- Analysed how our existing `TaskResponseDTO` only needs the associated `userId`, rather than the complete User information.
+
+**4. Evaluated Query Optimization**
+
+- Studied `JOIN FETCH`, `@EntityGraph` and DTO Projection.
+- Decided not to introduce EntityGraph or DTO Projection into the current `getAllTasks()` implementation because the existing MapStruct mapping already fulfils the response requirements.
+- Retained the existing entity-to-DTO mapping approach instead of introducing unnecessary complexity.
+
+### What I Learned
+
+- How Spring manages database transactions.
+- Why transaction boundaries belong around business operations.
+- How LAZY fetching helps avoid unnecessary entity loading.
+- How accessing relationships can generate additional SQL queries.
+- Why the N+1 problem occurs and how it can be addressed.
+- How JOIN FETCH, EntityGraph and DTO Projection differ.
+- Why query optimization should be based on actual application requirements rather than blindly applying every available technique.
+
 ---
 
 # Internship Progress
@@ -311,14 +386,20 @@ Built a basic Task Manager REST API using Java, Spring Boot, Spring Data JPA and
 - [x] Global exception handling
 - [x] DTO-based API design
 - [x] MapStruct integration
-- [ ] JPA entity relationships
+- [x] JPA entity relationships
+- [x] Transaction management using `@Transactional`
+- [x] JPA fetch strategies and Hibernate fundamentals
+- [x] N+1 query problem and optimization concepts
+- [ ] Automated testing
+- [ ] API documentation
 - [ ] Complete applied exercise with comprehensive test evidence
 
 ## T03-M04: Advanced Specialization
 
-- [ ] OAuth
+- [ ] Spring Security fundamentals
 - [ ] JWT authentication
 - [ ] Role-Based Access Control (RBAC)
+- [ ] OAuth 2.0 fundamentals
 - [ ] Caching
 - [ ] Asynchronous processing
 
@@ -342,13 +423,13 @@ Built a basic Task Manager REST API using Java, Spring Boot, Spring Data JPA and
 
 ## Task Manager REST API
 
-**Status:** CRUD endpoints implemented with DTO-based request and response handling using MapStruct.
+**Status:** CRUD endpoints implemented with DTO-based request and response handling using MapStruct, User–Task relationships and service-level transaction management.
 
 **Repository:** [Add your GitHub repository link here]
 
 ### Current Architecture
 
-- **Entity:** Represents the Task database model.
+- **Entity:** Represents the Task and User database models.
 - **Repository:** Handles PostgreSQL operations through Spring Data JPA.
 - **Service:** Contains application logic and coordinates repository and mapper operations.
 - **Controller:** Exposes REST endpoints and handles HTTP requests and responses.
@@ -359,10 +440,9 @@ Built a basic Task Manager REST API using Java, Spring Boot, Spring Data JPA and
 ### Remaining Improvements
 
 - Constructor-based dependency injection.
-- JPA entity relationships.
-- Transaction management using `@Transactional`.
 - Automated testing using JUnit and Mockito.
-- API documentation.
+- Integration testing using Spring Boot Test.
+- API documentation using OpenAPI and Swagger UI.
 - Pagination and sorting.
 - Improved error response structure.
 - Security using Spring Security and JWT.
@@ -374,9 +454,52 @@ The Task Manager application will serve as a practical foundation for understand
 
 # Next Steps
 
-- Understand JPA entity relationships.
-- Learn transaction management and `@Transactional`.
-- Practise automated testing using Spring Boot testing tools.
-- Understand constructor-based dependency injection.
-- Continue maintaining clean Git commits, daily learning logs and milestone evidence.
+## Remaining Work – T03-M03
 
+- Complete automated testing using JUnit and Mockito.
+- Learn service-layer unit testing and repository testing.
+- Understand controller testing using MockMvc.
+- Implement integration tests using `@SpringBootTest`.
+- Test validation failures, exception handling and important edge cases.
+- Document REST APIs using OpenAPI and Swagger UI.
+- Complete Postman testing and maintain verifiable milestone evidence.
+- Review the complete Task Manager implementation and its architecture.
+
+## Next Week – T03-M04: Advanced Backend Specialization
+
+**1. Spring Security Fundamentals**
+
+- Understanding authentication and authorization.
+- Learning the Spring Security filter chain.
+- Understanding `SecurityContext` and `Authentication`.
+- Configuring endpoint access rules.
+
+**2. JWT Authentication**
+
+- Understanding JWT structure: Header, Payload and Signature.
+- Learning token generation, validation and expiration.
+- Implementing login and authentication flows.
+- Understanding stateless authentication.
+- Password hashing using BCrypt.
+- Implementing a JWT authentication filter.
+
+**3. Role-Based Access Control (RBAC)**
+
+- Understanding roles and authorities.
+- Implementing role-based endpoint restrictions.
+- Learning method-level security.
+- Applying access restrictions to different user roles.
+- Testing authorized and unauthorized requests.
+
+**4. OAuth 2.0 Fundamentals**
+
+- Understanding OAuth 2.0 and its purpose.
+- Learning the authorization flow and its components.
+- Understanding the relationship and differences between OAuth 2.0 and JWT.
+
+**5. Additional Backend Concepts**
+
+- Understanding caching and Spring Cache.
+- Learning cache invalidation.
+- Introduction to asynchronous processing.
+- Understanding background tasks and event-driven processing.
