@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.sketchverse.task_manager_backend.exception.TaskNotFoundException;
+import com.sketchverse.task_manager_backend.exception.UserAlreadyExistsException;
 
 
 @RestControllerAdvice
@@ -45,6 +46,15 @@ public class GlobalExceptionHandler {
     {
         Map<String, String> error = new HashMap<>();
         error.put("status", "task status should either be PENDING, IN-PROGRESS or COMPLETED only");
+        return error;
+    }
+
+    @ExceptionHandler(UserAlreadyExistsException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public Map<String, String> handleUserAlreadyExistsException(UserAlreadyExistsException e)
+    {
+        Map<String, String> error = new HashMap<>();
+        error.put("error", e.getMessage());
         return error;
     }
     
