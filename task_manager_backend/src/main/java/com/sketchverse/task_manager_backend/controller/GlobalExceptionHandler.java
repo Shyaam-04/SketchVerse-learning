@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.sketchverse.task_manager_backend.exception.TaskNotFoundException;
 import com.sketchverse.task_manager_backend.exception.UserAlreadyExistsException;
+import com.sketchverse.task_manager_backend.exception.UserNotFoundException;
 
 
 @RestControllerAdvice
@@ -55,6 +56,15 @@ public class GlobalExceptionHandler {
     {
         Map<String, String> error = new HashMap<>();
         error.put("error", e.getMessage());
+        return error;
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Map<String, String> handleUserNotFoundException(UserNotFoundException e)
+    {
+        Map<String, String> error = new HashMap<>();
+        error.put("error", "User not found!");
         return error;
     }
     

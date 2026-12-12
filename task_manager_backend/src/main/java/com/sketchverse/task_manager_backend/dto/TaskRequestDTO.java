@@ -20,4 +20,5 @@ public class TaskRequestDTO {
     @Size(max=1000, message = "Description cannot be more than 1000 characters")
     private String description;
     private TaskStatus status;
+    private Long userId;
 }

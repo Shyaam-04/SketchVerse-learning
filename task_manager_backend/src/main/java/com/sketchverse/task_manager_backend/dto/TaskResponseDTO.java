@@ -18,4 +18,5 @@ public class TaskResponseDTO {
     private TaskStatus status;
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;
+    private Long userId;
 }
