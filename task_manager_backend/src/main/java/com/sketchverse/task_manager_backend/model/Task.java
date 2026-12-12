@@ -10,6 +10,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -45,7 +46,10 @@ public class Task {
     @Column(nullable = false)
     private OffsetDateTime updatedAt;
 
-    @ManyToOne
+    //we usually prefer LAZY type of fetch as we want to load the data only when the
+    //appropriate method is called
+    //@ManyToOne has EAGER type of fetch by default
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "userId", nullable = false)
     private User user;
 }
