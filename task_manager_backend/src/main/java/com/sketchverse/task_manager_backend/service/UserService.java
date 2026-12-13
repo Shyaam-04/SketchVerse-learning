@@ -2,7 +2,10 @@ package com.sketchverse.task_manager_backend.service;
 
 import org.springframework.stereotype.Service;
 
+import com.sketchverse.task_manager_backend.dto.UserRequestDTO;
+import com.sketchverse.task_manager_backend.dto.UserResponseDTO;
 import com.sketchverse.task_manager_backend.exception.UserAlreadyExistsException;
+import com.sketchverse.task_manager_backend.mapper.UserMapper;
 import com.sketchverse.task_manager_backend.model.User;
 import com.sketchverse.task_manager_backend.repository.UserRepo;
 
@@ -13,18 +16,24 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService {
 
     private final UserRepo userRepo;
-    public UserService(UserRepo userRepo)
+    private final UserMapper userMapper;
+
+    public UserService(UserRepo userRepo, UserMapper userMapper)
     {
         this.userRepo = userRepo;
+        this.userMapper = userMapper;
     }
 
     @Transactional
-    public User createUser(User user)
+    public UserResponseDTO createUser(UserRequestDTO userRequest)
     {
-        if(userRepo.findByEmail(user.getEmail()).isPresent()){
+        if(userRepo.findByEmail(userRequest.getEmail()).isPresent()){
             throw new UserAlreadyExistsException("User already exists!");
         }
-        User savedUser = userRepo.save(user);
-        return savedUser;
+
+        User saveUser = userMapper.mapUserRequestToUser(userRequest);
+        User savedUser = userRepo.save(saveUser);
+        UserResponseDTO userResponse = userMapper.mapUserToUserResponseDTO(savedUser);
+        return userResponse;
     }
 }

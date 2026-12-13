@@ -12,9 +12,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.sketchverse.task_manager_backend.dto.TaskResponseDTO;
+import com.sketchverse.task_manager_backend.dto.UserRequestDTO;
+import com.sketchverse.task_manager_backend.dto.UserResponseDTO;
 import com.sketchverse.task_manager_backend.model.User;
 import com.sketchverse.task_manager_backend.service.TaskService;
 import com.sketchverse.task_manager_backend.service.UserService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api")
@@ -30,9 +34,9 @@ public class UserController {
     }
     
     @PostMapping("/users")
-    public ResponseEntity<User> addUser(@RequestBody User user)
+    public ResponseEntity<UserResponseDTO> addUser(@RequestBody @Valid UserRequestDTO userRequest)
     {
-        User createdUser = service.createUser(user);
+        UserResponseDTO createdUser = service.createUser(userRequest);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdUser);
     }
 

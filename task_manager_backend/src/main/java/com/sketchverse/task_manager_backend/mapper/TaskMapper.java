@@ -13,6 +13,8 @@ public interface TaskMapper {
     Task mapTaskRequestToTask(TaskRequestDTO requestDTO);
     @Mapping(source = "user.userId", target = "userId")
     TaskResponseDTO mapTaskToTaskResponse(Task task);
+    //allows us to update task even if we dont give user information, but not changing
+    //user values while updation
     @Mapping(target = "user", ignore = true)
     void updateTaskFromTaskRequestDTO(TaskRequestDTO requestDTO, @MappingTarget Task existingTask);
 

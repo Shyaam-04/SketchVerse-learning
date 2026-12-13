@@ -19,6 +19,5 @@ public interface TaskRepo extends JpaRepository<Task, Long>{
     //we use @EntityGraph to tackle N+1 query problem.
     //we join Task request with user(which is the field specified in Task.java)
     //this lets us query the Task along with the user using one query.
-    @EntityGraph(attributePaths = {"user"})
-    List<Task> findAllWithUser();
+    //not needed currently for our applcation
 }
