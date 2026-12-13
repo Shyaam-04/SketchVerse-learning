@@ -24,8 +24,12 @@ import jakarta.validation.Valid;
 @RequestMapping("/api")
 public class TaskController {
 
-    @Autowired
-    TaskService service;
+    private final TaskService service;
+    //adding constructor dependency
+    public TaskController(TaskService service)
+    {
+        this.service = service;
+    }
 
     @GetMapping("/tasks")
     public ResponseEntity<List<TaskResponseDTO>> getAllTasks()

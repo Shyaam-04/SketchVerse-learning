@@ -24,14 +24,16 @@ import com.sketchverse.task_manager_backend.repository.UserRepo;
 @Service
 public class TaskService {
 
-    @Autowired
-    TaskRepo repo;
+    private final TaskRepo repo;
+    private final UserRepo userRepo;
+    private final TaskMapper taskMapper;
 
-    @Autowired
-    UserRepo userRepo;
-
-    @Autowired
-    TaskMapper taskMapper;
+    public TaskService(TaskRepo repo, UserRepo userRepo, TaskMapper taskMapper)
+    {
+        this.repo = repo;
+        this.userRepo = userRepo;
+        this.taskMapper = taskMapper;
+    }
 
     public List<TaskResponseDTO> getAllTasks()
     {

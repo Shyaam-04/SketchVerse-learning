@@ -20,11 +20,14 @@ import com.sketchverse.task_manager_backend.service.UserService;
 @RequestMapping("/api")
 public class UserController {
 
-    @Autowired
-    UserService service;
+    private final UserService service;
+    private final TaskService taskService;
 
-    @Autowired
-    TaskService taskService;
+    public UserController(UserService service, TaskService taskService)
+    {
+        this.service = service;
+        this.taskService = taskService;
+    }
     
     @PostMapping("/users")
     public ResponseEntity<User> addUser(@RequestBody User user)
