@@ -1,0 +1,66 @@
+package com.sketchverse.task_manager_backend.config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.password.NoOpPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+
+//this configuration file is a one time doable thing. You do it once in your application, you dont need to worry about it
+//or keep changing it later
+
+@Configuration
+@EnableWebSecurity //tells spring that we dont want the default security it provides and we want to make our own
+public class SecurityConfig {
+
+    //creating an object for UserDetailsService
+    private final UserDetailsService userDetailsService;
+
+    public SecurityConfig(UserDetailsService userDetailsService)
+    {
+        this.userDetailsService = userDetailsService;
+    }
+
+
+    //always create a bean so that dependency injection can be performed
+    @Bean
+    //our own custom SecurityFilterChain that we want to configure
+    public SecurityFilterChain securityFilterChain(HttpSecurity httpRequest) throws Exception
+    {
+        httpRequest.csrf(customizer -> customizer.disable()); //disabling the csrf
+        
+        //this means that we every request should be authenticated and authorized
+        httpRequest.authorizeHttpRequests(request -> request.anyRequest().authenticated());
+        
+        //enabling custom login form provided by Spring Security. Cannot be used when our http is stateless
+        //httpRequest.formLogin(Customizer.withDefaults());
+
+        //httpBasic creates a pop up to enter username and password when our http is stateless as default login form cannot be used
+        httpRequest.httpBasic(Customizer.withDefaults());
+
+        //we make our http stateless so that we dont need to worry about the session id during each request
+        httpRequest.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+        //for every request we get a new session id, and session management takes care of that
+
+        //creates a SecurityFilterChain object
+        return httpRequest.build();
+    }
+
+    @Bean
+    //we create a function for making an authentication provider that gets user details from the database
+    public AuthenticationProvider authenticationProvider(UserDetailsService userDetailsService)
+    {
+        //authentication provider for database
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
+        //we provide the type of password encoding we want for authentication and authorization
+        provider.setPasswordEncoder(NoOpPasswordEncoder.getInstance());
+        return provider;
+    }
+}

@@ -1,5 +1,8 @@
 package com.sketchverse.task_manager_backend.service;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 
 import com.sketchverse.task_manager_backend.dto.UserRequestDTO;
@@ -35,5 +38,17 @@ public class UserService {
         User savedUser = userRepo.save(saveUser);
         UserResponseDTO userResponse = userMapper.mapUserToUserResponseDTO(savedUser);
         return userResponse;
+    }
+
+    public List<UserResponseDTO> getAllUsers()
+    {
+        List<User> users = userRepo.findAll();
+        List<UserResponseDTO> finalUsers = new ArrayList<>();
+        for(User user: users)
+        {
+            UserResponseDTO mappingUser = userMapper.mapUserToUserResponseDTO(user);
+            finalUsers.add(mappingUser);
+        }
+        return finalUsers;
     }
 }

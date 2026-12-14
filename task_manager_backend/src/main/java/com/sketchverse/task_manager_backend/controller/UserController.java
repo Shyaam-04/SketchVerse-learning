@@ -1,5 +1,6 @@
 package com.sketchverse.task_manager_backend.controller;
 
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -35,6 +36,13 @@ public class UserController {
     {
         UserResponseDTO createdUser = service.createUser(userRequest);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdUser);
+    }
+
+    @GetMapping("/users")
+    public ResponseEntity<List<UserResponseDTO>> getAllUsers()
+    {
+        List<UserResponseDTO> users = service.getAllUsers();
+        return ResponseEntity.ok(users);
     }
 
     //to get tasks that the current user has
