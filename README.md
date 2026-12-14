@@ -25,201 +25,184 @@ I aim to gain practical experience with REST APIs, PostgreSQL, JPA, authenticati
 
 ---
 
-## T0 – Initial Setup and Learning Note
-
-### Development Environment
-
-- Operating System: macOS (Apple Silicon)
-- Java: Eclipse Temurin 25.0.3
-- Maven: 3.10.2
-- Git: 2.50.1
-- Code Editor: Visual Studio Code
-- Database: PostgreSQL
-- API Testing: Postman
-
-### What I Completed
-
-- Reviewed the Sketchverse internship roadmap.
-- Selected T03 – Backend Engineering as my primary track.
-- Installed and verified Java and Maven.
-- Set up my Git repository.
-- Created this README to document my learning journey.
-
-### What I Learned
-
-I learned how Git repositories help track changes in a project and how Maven manages Java dependencies, builds and tests. I also understood the structure of the Sketchverse internship milestones and the backend skills I need to develop.
-
----
-
 # Daily Learning Progress
 
 ## Day 1 – Environment Setup
 
-### What I Learned
-- Java development environment setup.
-- Git fundamentals and repository management.
-- Maven dependency management and project structure.
+**What I Learned**
 
-### What I Implemented
-- Set up Java and Maven.
-- Configured Git/GitHub and created the project repository.
+- Java development environment, Git fundamentals and Maven basics.
+
+**What I Implemented**
+
+- Set up Java, Maven and Git/GitHub.
+- Created the project repository and initial README.
 
 ## Day 2 – Core Backend Fundamentals
 
-### What I Learned
-- Java OOP concepts and DSA fundamentals.
-- SQL, relational databases and PostgreSQL.
-- Tables, keys, constraints, joins and timestamps.
-- HTTP, REST APIs and GET, POST, PUT, PATCH and DELETE methods.
+**What I Learned**
 
-### What I Implemented
-- Practised PostgreSQL database and table creation.
-- Practised SQL queries and relational database operations.
+- Java OOP and DSA fundamentals.
+- SQL, relational databases, PostgreSQL and HTTP/REST fundamentals.
+
+**What I Implemented**
+
+- Practised PostgreSQL database creation, table creation and SQL queries.
 
 ## Day 3 – Introduction to Spring Boot
 
-### What I Learned
-- Spring Framework and Spring Boot fundamentals.
-- Inversion of Control (IoC) and Dependency Injection (DI).
-- Spring Beans and component annotations.
-- Controller-Service-Repository architecture.
-- Spring Data JPA, Hibernate and PostgreSQL integration.
+**What I Learned**
 
-### What I Implemented
-- Created the initial Spring Boot application structure.
+- Spring Boot, IoC, Dependency Injection and Spring Beans.
+- Controller-Service-Repository architecture.
+- Spring Data JPA and Hibernate.
+
+**What I Implemented**
+
+- Created the initial Spring Boot application.
 - Configured Maven dependencies and PostgreSQL connectivity.
 
 ## Day 4 – Task Manager REST API
 
-### What I Learned
-- JPA entities and object-relational mapping.
-- Repository, service and controller responsibilities.
-- Dependency injection and REST request/response flow.
-- CRUD operations and API testing with Postman.
+**What I Learned**
 
-### What I Implemented
-- Built the Task entity and `TaskStatus` enum.
-- Created the repository, service and controller layers.
-- Implemented task creation, retrieval, updating and deletion.
-- Connected the application to PostgreSQL and tested the CRUD endpoints.
+- JPA entities, repositories, services and controllers.
+- CRUD operations and REST request/response flow.
+
+**What I Implemented**
+
+- Built the Task entity and CRUD endpoints.
+- Connected the application to PostgreSQL and tested the APIs using Postman.
 
 ## Day 5 – Validation, Exception Handling and DTO Mapping
 
-### What I Learned
-- Jakarta Bean Validation: `@NotBlank`, `@Size` and `@Valid`.
-- Custom exceptions and `Optional.orElseThrow()`.
-- Centralized exception handling with `@RestControllerAdvice` and `@ExceptionHandler`.
-- Request DTOs, Response DTOs and API/entity separation.
-- MapStruct, generated mappers and `@MappingTarget`.
+**What I Learned**
 
-### What I Implemented
-- Added `TaskRequestDTO` and `TaskResponseDTO`.
-- Integrated MapStruct for entity-to-DTO and DTO-to-entity mapping.
-- Updated CRUD endpoints to use DTOs.
-- Added request validation and custom/global exception handling.
-- Returned appropriate HTTP status codes and error responses.
+- Jakarta Bean Validation, custom exceptions and global exception handling.
+- DTO-based API design and MapStruct.
+
+**What I Implemented**
+
+- Added request and response DTOs.
+- Integrated MapStruct, validation and centralized exception handling.
 
 ## Day 6 – JPA Relationships, Transactions and Fetch Optimization
 
-### What I Learned
-- Bidirectional `@OneToMany` and `@ManyToOne` relationships.
-- Owning/inverse sides, `mappedBy` and `@JoinColumn`.
-- Spring transaction boundaries and `@Transactional`.
-- LAZY/EAGER fetching, Hibernate proxies and the Persistence Context.
-- N+1 queries, `JOIN FETCH`, `@EntityGraph` and DTO projections.
+**What I Learned**
 
-### What I Implemented
+- Bidirectional entity relationships and transaction management.
+- LAZY/EAGER fetching, Hibernate proxies and the N+1 problem.
+
+**What I Implemented**
+
 - Added the User entity and User–Task relationship.
-- Added user creation and task ownership functionality.
-- Introduced service-level transaction boundaries.
-- Configured lazy loading for the Task–User relationship.
-- Evaluated fetch optimization options and retained the simpler mapping approach where it met the API requirements.
+- Introduced service-level transactions and configured lazy loading.
 
-## Day 7 – Automated Testing with JUnit, Mockito and Spring Boot Test
+## Day 7 – Automated Testing
+
+**What I Learned**
+
+- Unit, repository, controller and integration testing.
+- JUnit 5, Mockito, MockMvc, `@DataJpaTest` and `@SpringBootTest`.
+
+**What I Implemented**
+
+- Added tests for TaskService and UserService.
+- Added repository, entity, controller and application integration tests.
+- Tested the complete User–Task workflow.
+
+---
+
+## Day 8 – Spring Security, Database Authentication and BCrypt
 
 ### What I Learned
 
-**1. Testing Layers in a Spring Boot Application**
+**1. Introduction to Spring Security**
 
-- Difference between unit, repository, controller and integration testing.
-- Understanding what each testing layer verifies and what dependencies it should use.
-- Difference between isolated tests using mocks and tests that load real application components.
+- Understanding the purpose of Spring Security in backend applications.
+- Understanding how Spring Security protects REST endpoints.
+- Difference between authentication and authorization.
+- Understanding the role of the `SecurityFilterChain` in processing incoming requests.
 
-**2. JUnit and Mockito**
+**2. Spring Security Configuration**
 
-- Writing test cases using JUnit 5 and `@Test`.
-- Using Mockito to mock dependencies and control their behaviour.
-- Understanding `when()`, `thenReturn()`, `thenThrow()`, `verify()` and `ArgumentCaptor`.
-- Testing successful execution, exception paths and invalid inputs.
-- Verifying interactions between services, repositories and mappers.
+- Understanding `@Configuration` and `@EnableWebSecurity`.
+- Configuring a custom `SecurityFilterChain` using `HttpSecurity`.
+- Understanding `authorizeHttpRequests()` and endpoint access restrictions.
+- Configuring HTTP Basic authentication using `httpBasic()`.
+- Understanding the difference between form-based login and HTTP Basic authentication.
 
-**3. Repository and Entity Testing**
+**3. CSRF Protection**
 
-- Testing Spring Data JPA repositories with `@DataJpaTest`.
-- Using an H2 in-memory database for isolated persistence tests.
-- Verifying repository queries and entity behaviour.
-- Testing entity defaults and User–Task persistence relationships.
+- Understanding Cross-Site Request Forgery (CSRF).
+- Understanding why Spring Security enables CSRF protection by default.
+- Learning how CSRF configuration affects web applications and REST APIs.
+- Configuring CSRF protection for the current stateless API setup.
 
-**4. Controller Testing with MockMvc**
+**4. Stateless Authentication**
 
-- Testing HTTP endpoints without starting a real server.
-- Understanding how MockMvc performs requests and checks responses.
-- Verifying HTTP status codes, response JSON and request validation.
-- Mocking service dependencies while testing the controller layer.
+- Understanding stateful and stateless authentication.
+- Learning about `SessionCreationPolicy.STATELESS`.
+- Understanding why HTTP Basic clients send credentials with each request.
+- Understanding that stateless authentication does not rely on an HTTP session to persist the authenticated user.
 
-**5. Integration Testing with `@SpringBootTest`**
+**5. Database-Backed Authentication**
 
-- Understanding the purpose of full application integration tests.
-- Loading the Spring application context for end-to-end request flow testing.
-- Testing the interaction between controllers, services, repositories and the database.
-- Verifying that data is persisted and changes remain consistent across multiple HTTP requests.
-- Testing successful workflows and error scenarios.
+- Understanding the role of `UserDetailsService`.
+- Learning how Spring Security retrieves user details from a database.
+- Understanding `DaoAuthenticationProvider` and its role in authenticating database-backed users.
+- Understanding how an `AuthenticationProvider` uses user details and a password encoder to verify credentials.
+
+**6. Password Hashing with BCrypt**
+
+- Understanding why storing plaintext passwords is insecure.
+- Learning how BCrypt hashes passwords using a salt.
+- Understanding BCrypt strength and its effect on hashing cost.
+- Learning the difference between `encode()` and `matches()`.
+- Understanding why BCrypt hashes of the same password can differ because of salting.
+- Learning how Spring Security verifies a submitted password against the stored BCrypt hash.
 
 ### What I Implemented
 
-**1. Service Layer Unit Tests**
+**1. Custom Spring Security Configuration**
 
-- Created unit tests for `TaskService` using JUnit and Mockito.
-- Created unit tests for `UserService`.
-- Mocked repository and mapper dependencies to isolate service logic.
-- Tested successful operations, duplicate-user handling, missing records and exception scenarios.
-- Used interaction verification and argument capturing where appropriate.
-- Verified that the TaskService test suite passed all 16 test cases.
+- Created `SecurityConfig.java` to define the application's security configuration.
+- Configured a custom `SecurityFilterChain`.
+- Restricted all incoming requests to authenticated users using `anyRequest().authenticated()`.
+- Configured HTTP Basic authentication.
+- Set the session creation policy to `STATELESS`.
+- Disabled CSRF protection for the current stateless API configuration.
 
-**2. Repository and Entity Tests**
+**2. Database Authentication**
 
-- Added repository tests for Task and User persistence.
-- Tested repository retrieval and custom query behaviour.
-- Added entity tests for default Task status and User task-list initialization.
-- Used the H2 in-memory database to run isolated JPA tests.
+- Injected `UserDetailsService` into the security configuration.
+- Created a `DaoAuthenticationProvider` to support database-backed authentication.
+- Configured the authentication provider to use BCrypt for password verification.
 
-**3. Controller Tests**
+**3. BCrypt Password Hashing**
 
-- Added MockMvc tests for the REST controllers.
-- Verified endpoint responses, HTTP status codes and request handling.
-- Tested validation and error-response behaviour at the HTTP layer.
+- Integrated `BCryptPasswordEncoder` into `UserService`.
+- Configured BCrypt with a strength of 12.
+- Updated the user registration flow to encode the submitted password before saving the user.
+- Ensured the password stored in the database is hashed rather than plaintext.
 
-**4. Application Integration Tests**
+**4. Registration and Authentication Flow**
 
-- Created `TaskManagerIntegrationTest` using `@SpringBootTest` and `@AutoConfigureMockMvc`.
-- Configured an H2 database for the integration test environment.
-- Tested the complete User–Task workflow through HTTP requests:
-  - Created a user.
-  - Created a task associated with that user.
-  - Retrieved the user's tasks.
-  - Updated the task and verified persisted changes.
-  - Deleted the task and verified that it was removed.
-- Tested the not-found response when requesting tasks for an unknown user.
-- Verified database state across multiple requests.
+The current registration and authentication flow is:
 
-**5. Test Execution and Git**
+1. A user submits registration details.
+2. `UserService` checks whether the email already exists.
+3. The submitted password is hashed using BCrypt.
+4. The user details are mapped to the User entity.
+5. The user is saved in the database.
+6. During HTTP Basic authentication, Spring Security retrieves the user through `UserDetailsService`.
+7. `DaoAuthenticationProvider` uses the configured password encoder to verify the submitted password against the stored hash.
 
-- Ran the relevant test classes and verified their results.
-- Added the testing work to Git with separate commits for service tests, repository/entity tests and integration tests.
+### Day 8 Outcome
 
-### Day 7 Outcome
+The Task Manager backend now has a basic Spring Security configuration with HTTP Basic authentication, stateless session management and database-backed user authentication.
 
-The Task Manager now has automated tests across the service, repository, controller and application integration layers. The tests cover isolated business logic, database operations, HTTP behaviour and a complete User–Task workflow.
+Password hashing using BCrypt has also been integrated into the user registration process. This establishes the foundation for implementing JWT-based authentication and more advanced authorization mechanisms.
 
 ---
 
@@ -242,36 +225,39 @@ The Task Manager now has automated tests across the service, repository, control
 
 - [x] Spring Boot fundamentals
 - [x] REST API development
-- [x] Basic Spring Data JPA and Hibernate
-- [x] Bean Validation fundamentals
-- [x] Custom exception handling
-- [x] Global exception handling
+- [x] Spring Data JPA and Hibernate
+- [x] Bean Validation
+- [x] Custom and global exception handling
 - [x] DTO-based API design
 - [x] MapStruct integration
 - [x] JPA entity relationships
-- [x] Transaction management using `@Transactional`
+- [x] Transaction management
 - [x] JPA fetch strategies and Hibernate fundamentals
 - [x] N+1 query problem and optimization concepts
 - [x] Service-layer unit testing using JUnit and Mockito
 - [x] Repository and entity testing
 - [x] Controller testing using MockMvc
-- [x] Application integration testing using `@SpringBootTest`
-- [x] Task Manager applied exercise with automated test coverage
-- [ ] Final M03 review and evidence organization
+- [x] Application integration testing
+- [x] Task Manager applied exercise
+- [x] Final M03 review and evidence organization
 
 ## T03-M04: Advanced Specialization
 
-- [ ] Spring Security fundamentals
-- [ ] JWT authentication
+- [x] Basic Spring Security configuration
+- [x] HTTP Basic authentication
+- [x] Database-backed authentication using `UserDetailsService`
+- [x] BCrypt password hashing
+- [ ] JWT authentication and token validation
 - [ ] Role-Based Access Control (RBAC)
+- [ ] User-level resource authorization
 - [ ] OAuth 2.0 fundamentals
-- [ ] Caching
+- [ ] Caching and cache invalidation
 - [ ] Asynchronous processing
 
 ## T03-M05: Production Readiness
 
 - [ ] System design
-- [ ] Automated testing
+- [ ] Automated testing and quality review
 - [ ] API documentation
 - [ ] Deployment
 
@@ -288,7 +274,7 @@ The Task Manager now has automated tests across the service, repository, control
 
 ## Task Manager REST API
 
-**Status:** CRUD endpoints implemented with DTO-based request and response handling using MapStruct, User–Task relationships, service-level transaction management, validation, centralized exception handling and automated tests across service, repository, controller and integration layers.
+**Status:** CRUD endpoints implemented with DTO-based request and response handling using MapStruct, User–Task relationships, service-level transaction management, validation, centralized exception handling and automated tests. Basic Spring Security configuration, database-backed HTTP Basic authentication and BCrypt password hashing have also been implemented.
 
 **Repository:** [Add your GitHub repository link here]
 
@@ -301,68 +287,50 @@ The Task Manager now has automated tests across the service, repository, control
 - **DTOs:** Define the API request and response structures.
 - **Mapper:** Uses MapStruct to convert between DTOs and entities.
 - **Exception Handler:** Centralizes application exception handling.
+- **Security Configuration:** Configures Spring Security, HTTP Basic authentication and stateless request handling.
+- **Authentication Provider:** Uses `DaoAuthenticationProvider` and `UserDetailsService` for database-backed authentication.
+- **Password Encoder:** Uses BCrypt to hash passwords before storing them.
 - **Tests:** Verify service logic, repository behaviour, controller endpoints and complete application workflows.
-
-### Remaining Improvements
-
-- Pagination and sorting.
-- Further review of error response consistency.
-- API documentation using OpenAPI and Swagger UI (optional for the current M03 scope).
-- Security using Spring Security and JWT.
-- Logging and application monitoring.
-
-The Task Manager application will serve as a practical foundation for understanding Spring Boot backend development before progressing to more advanced backend concepts and the LedgerX capstone.
 
 ---
 
 # Next Steps
 
-## Remaining Work – T03-M03
+## Immediate Next Steps – T03-M04
 
-- Run the complete test suite using `./mvnw clean test`.
-- Review test failures, assertions and edge-case coverage.
-- Verify that the Task Manager works from a clean application startup.
-- Review the complete implementation and be prepared to explain the architecture and testing decisions.
-- Organize milestone evidence, including test results and relevant Git commits.
-- Update the Daily Learning Log and finalize the M03 checklist.
+### 1. Complete BCrypt Integration
 
-*Swagger/OpenAPI documentation is being deferred; it is not a blocker for the current M03 work.*
+- Create a centralized `PasswordEncoder` bean.
+- Inject the encoder into `UserService` and the authentication provider.
+- Verify password matching using `matches()`.
+- Test user registration and authentication with valid and invalid passwords.
 
-## Next – T03-M04: Advanced Backend Specialization
+### 2. JWT Authentication
 
-**1. Spring Security Fundamentals**
+- Understand JWT structure: Header, Payload and Signature.
+- Learn token generation, validation and expiration.
+- Implement a login endpoint.
+- Generate JWT access tokens after successful authentication.
+- Create a JWT authentication filter.
+- Configure stateless JWT-based authentication.
 
-- Understanding authentication and authorization.
-- Learning the Spring Security filter chain.
-- Understanding `SecurityContext` and `Authentication`.
-- Configuring endpoint access rules.
+### 3. Role-Based Access Control
 
-**2. JWT Authentication**
+- Understand roles and authorities.
+- Introduce `ROLE_USER` and `ROLE_ADMIN`.
+- Restrict endpoints based on roles.
+- Implement user-level task ownership authorization.
+- Test authorized and unauthorized requests.
 
-- Understanding JWT structure: Header, Payload and Signature.
-- Learning token generation, validation and expiration.
-- Implementing login and authentication flows.
-- Understanding stateless authentication.
-- Password hashing using BCrypt.
-- Implementing a JWT authentication filter.
+### 4. OAuth 2.0 Fundamentals
 
-**3. Role-Based Access Control (RBAC)**
+- Understand OAuth 2.0 architecture and authorization flows.
+- Learn the Authorization Code flow.
+- Understand the differences between OAuth 2.0 and JWT.
 
-- Understanding roles and authorities.
-- Implementing role-based endpoint restrictions.
-- Learning method-level security.
-- Applying access restrictions to different user roles.
-- Testing authorized and unauthorized requests.
+### 5. Caching and Asynchronous Processing
 
-**4. OAuth 2.0 Fundamentals**
-
-- Understanding OAuth 2.0 and its purpose.
-- Learning the authorization flow and its components.
-- Understanding the relationship and differences between OAuth 2.0 and JWT.
-
-**5. Additional Backend Concepts**
-
-- Understanding caching and Spring Cache.
-- Learning cache invalidation.
-- Introduction to asynchronous processing.
-- Understanding background tasks and event-driven processing.
+- Learn Spring Cache and caching annotations.
+- Understand cache invalidation and consistency.
+- Learn asynchronous processing using `@Async`.
+- Understand background tasks and thread-pool execution.
