@@ -17,5 +17,4 @@ public interface TaskMapper {
     //user values while updation
     @Mapping(target = "user", ignore = true)
     void updateTaskFromTaskRequestDTO(TaskRequestDTO requestDTO, @MappingTarget Task existingTask);
-
 }
