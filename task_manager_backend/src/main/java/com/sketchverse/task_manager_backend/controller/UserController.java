@@ -1,8 +1,6 @@
 package com.sketchverse.task_manager_backend.controller;
 
 import java.util.List;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,7 +12,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.sketchverse.task_manager_backend.dto.TaskResponseDTO;
 import com.sketchverse.task_manager_backend.dto.UserRequestDTO;
 import com.sketchverse.task_manager_backend.dto.UserResponseDTO;
-import com.sketchverse.task_manager_backend.model.User;
 import com.sketchverse.task_manager_backend.service.TaskService;
 import com.sketchverse.task_manager_backend.service.UserService;
 
