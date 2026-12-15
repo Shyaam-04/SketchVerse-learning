@@ -31,11 +31,17 @@ public class UserController {
         this.taskService = taskService;
     }
     
-    @PostMapping("/users")
+    @PostMapping("/register")
     public ResponseEntity<UserResponseDTO> addUser(@RequestBody @Valid UserRequestDTO userRequest)
     {
         UserResponseDTO createdUser = service.createUser(userRequest);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdUser);
+    }
+
+    @PostMapping("/login")
+    public String login(@RequestBody UserRequestDTO userRequest)
+    {
+        return service.verify(userRequest);
     }
 
     @GetMapping("/users")

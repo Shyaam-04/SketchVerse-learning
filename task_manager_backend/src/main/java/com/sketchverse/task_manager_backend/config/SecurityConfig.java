@@ -2,9 +2,12 @@ package com.sketchverse.task_manager_backend.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -37,7 +40,10 @@ public class SecurityConfig {
         httpRequest.csrf(customizer -> customizer.disable()); //disabling the csrf
         
         //this means that we every request should be authenticated and authorized
-        httpRequest.authorizeHttpRequests(request -> request.anyRequest().authenticated());
+        httpRequest.authorizeHttpRequests(request -> request
+            .requestMatchers(HttpMethod.POST, "/api/login", "/api/register")
+            .permitAll()
+            .anyRequest().authenticated());
         
         //enabling custom login form provided by Spring Security. Cannot be used when our http is stateless
         //httpRequest.formLogin(Customizer.withDefaults());
@@ -68,5 +74,11 @@ public class SecurityConfig {
         //we provide the type of password encoding we want for authentication and authorization
         provider.setPasswordEncoder(passwordEncoder);
         return provider;
+    }
+
+    //Authentication manager calls the authentication provider and takes care of the authenticationProvider object in the server
+    @Bean AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception
+    {
+        return config.getAuthenticationManager();
     }
 }
