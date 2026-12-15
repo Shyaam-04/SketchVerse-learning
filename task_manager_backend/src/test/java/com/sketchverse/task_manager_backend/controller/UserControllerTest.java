@@ -47,14 +47,15 @@ class UserControllerTest {
     @Test
     void addUserReturnsCreatedUser() throws Exception {
         when(userService.createUser(any(UserRequestDTO.class)))
-                .thenReturn(new UserResponseDTO(17L, "Ada"));
+                .thenReturn(new UserResponseDTO(17L, "Ada", "ada@gmail.com"));
 
         mockMvc.perform(post("/api/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
                                   "username": "Ada",
-                                  "email": "ada@gmail.com"
+                                  "email": "ada@gmail.com",
+                                  "password": "test-password"
                                 }
                                 """))
                 .andExpect(status().isCreated())
@@ -74,7 +75,8 @@ class UserControllerTest {
                         .content("""
                                 {
                                   "username": " ",
-                                  "email": "ada@gmail.com"
+                                  "email": "ada@gmail.com",
+                                  "password": "test-password"
                                 }
                                 """))
                 .andExpect(status().isBadRequest())
@@ -90,7 +92,8 @@ class UserControllerTest {
                         .content("""
                                 {
                                   "username": "Ada",
-                                  "email": "ada@example.com"
+                                  "email": "ada@example.com",
+                                  "password": "test-password"
                                 }
                                 """))
                 .andExpect(status().isBadRequest())
@@ -109,7 +112,8 @@ class UserControllerTest {
                         .content("""
                                 {
                                   "username": "Ada",
-                                  "email": "ada@gmail.com"
+                                  "email": "ada@gmail.com",
+                                  "password": "test-password"
                                 }
                                 """))
                 .andExpect(status().isConflict())

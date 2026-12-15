@@ -61,7 +61,8 @@ class TaskManagerIntegrationTest {
                         .content("""
                                 {
                                   "username": "Ada",
-                                  "email": "ada@gmail.com"
+                                  "email": "ada@gmail.com",
+                                  "password": "test-password"
                                 }
                                 """))
                 .andExpect(status().isCreated())

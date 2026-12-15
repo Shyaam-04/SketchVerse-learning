@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.sketchverse.task_manager_backend.dto.UserRequestDTO;
@@ -21,12 +22,13 @@ public class UserService {
 
     private final UserRepo userRepo;
     private final UserMapper userMapper;
-    private BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
+    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepo userRepo, UserMapper userMapper)
+    public UserService(UserRepo userRepo, UserMapper userMapper, PasswordEncoder passwordEncoder)
     {
         this.userRepo = userRepo;
         this.userMapper = userMapper;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional
@@ -35,7 +37,7 @@ public class UserService {
         if(userRepo.findByEmail(userRequest.getEmail()).isPresent()){
             throw new UserAlreadyExistsException("User already exists!");
         }
-        userRequest.setPassword(encoder.encode(userRequest.getPassword()));
+        userRequest.setPassword(passwordEncoder.encode(userRequest.getPassword()));
         User saveUser = userMapper.mapUserRequestToUser(userRequest);
         User savedUser = userRepo.save(saveUser);
         UserResponseDTO userResponse = userMapper.mapUserToUserResponseDTO(savedUser);

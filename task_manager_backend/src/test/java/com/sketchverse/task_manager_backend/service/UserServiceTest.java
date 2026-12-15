@@ -38,10 +38,10 @@ class UserServiceTest {
 
     @Test
     void createUserMapsAndSavesNewUserAndReturnsResponseWithGeneratedId() {
-        UserRequestDTO request = new UserRequestDTO("Ada", "ada@gmail.com");
+        UserRequestDTO request = new UserRequestDTO("Ada", "ada@gmail.com", "test-password");
         User mappedUser = user("Ada", "ada@gmail.com", null);
         User savedUser = user("Ada", "ada@gmail.com", 42L);
-        UserResponseDTO expectedResponse = new UserResponseDTO(42L, "Ada");
+        UserResponseDTO expectedResponse = new UserResponseDTO(42L, "Ada", "ada@gmail.com");
 
         when(userRepo.findByEmail("ada@gmail.com")).thenReturn(Optional.empty());
         when(userMapper.mapUserRequestToUser(request)).thenReturn(mappedUser);
@@ -67,7 +67,7 @@ class UserServiceTest {
 
     @Test
     void createUserThrowsWhenEmailAlreadyExists() {
-        UserRequestDTO request = new UserRequestDTO("Ada", "ada@gmail.com");
+        UserRequestDTO request = new UserRequestDTO("Ada", "ada@gmail.com", "test-password");
         when(userRepo.findByEmail("ada@gmail.com")).thenReturn(Optional.of(user("Ada", "ada@gmail.com", 42L)));
 
         UserAlreadyExistsException exception = assertThrows(
