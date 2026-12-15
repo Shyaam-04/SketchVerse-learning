@@ -1,6 +1,6 @@
 package com.sketchverse.task_manager_backend.service;
 
-import java.security.Key;
+
 import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
 import java.util.Date;
@@ -10,10 +10,12 @@ import java.util.Map;
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import com.sketchverse.task_manager_backend.exception.InvalidTaskInputException;
 
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
@@ -50,10 +52,37 @@ public class JWTService {
                 .compact();
     }
 
-    private Key getKey()
+    //SecretKey (instead of Key) because verifyWith() below needs a SecretKey
+    private SecretKey getKey()
     {
         byte[] keyBytes = Decoders.BASE64.decode(secretKey);
         return Keys.hmacShaKeyFor(keyBytes);
+    }
+
+    //reads the token: checks its signature with our key and returns the data (claims) stored inside it
+    //throws an exception if the token was tampered with or has expired
+    private Claims extractAllClaims(String token)
+    {
+        return Jwts.parser()
+                .verifyWith(getKey())
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+    }
+
+    //the username was stored as the "subject" when we generated the token
+    public String extractUsername(String token)
+    {
+        return extractAllClaims(token).getSubject();
+    }
+
+    //the token is valid if it belongs to this user and has not expired yet
+    public boolean validateToken(String token, UserDetails userDetails)
+    {
+        String username = extractUsername(token);
+        Date expiration = extractAllClaims(token).getExpiration();
+
+        return username.equals(userDetails.getUsername()) && expiration.after(new Date());
     }
     
 }

@@ -15,6 +15,9 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
+import com.sketchverse.task_manager_backend.filter.JwtFilter;
 
 //this configuration file is a one time doable thing. You do it once in your application, you dont need to worry about it
 //or keep changing it later
@@ -25,10 +28,13 @@ public class SecurityConfig {
 
     //creating an object for UserDetailsService
     private final UserDetailsService userDetailsService;
+    //creating jwtFilter object
+    private final JwtFilter jwtFilter;
 
-    public SecurityConfig(UserDetailsService userDetailsService)
+    public SecurityConfig(UserDetailsService userDetailsService, JwtFilter jwtFilter)
     {
         this.userDetailsService = userDetailsService;
+        this.jwtFilter = jwtFilter; 
     }
 
 
@@ -54,6 +60,9 @@ public class SecurityConfig {
         //we make our http stateless so that we dont need to worry about the session id during each request
         httpRequest.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
         //for every request we get a new session id, and session management takes care of that
+        
+        //before building we add the jwt filter before the UsernamePasswordAuthentication filter
+        httpRequest.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
         //creates a SecurityFilterChain object
         return httpRequest.build();
