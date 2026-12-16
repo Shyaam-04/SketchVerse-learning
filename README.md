@@ -2,345 +2,372 @@
 
 ## Track
 
-**T03 – Backend Engineering**
+**T03 -- Backend Engineering**
 
-## Learning Goal
-
-My primary goal is to develop strong backend engineering skills, particularly in Java and Spring Boot. I want to understand how production-grade backend systems are designed, developed, secured and maintained.
-
-I aim to gain practical experience with REST APIs, PostgreSQL, JPA, authentication, authorization, transaction management, testing and backend system design.
-
-## Technology Stack
-
-- Java
-- Spring Boot
-- Spring Security
-- Spring Data JPA / Hibernate
-- PostgreSQL
-- Maven
-- React
-- Python / FastAPI
-- Git / GitHub
-- Postman
-
----
-
-# Daily Learning Progress
-
-## Day 1 – Environment Setup
-
-**What I Learned**
-
-- Java development environment, Git fundamentals and Maven basics.
-
-**What I Implemented**
-
-- Set up Java, Maven and Git/GitHub.
-- Created the project repository and initial README.
-
-## Day 2 – Core Backend Fundamentals
-
-**What I Learned**
-
-- Java OOP and DSA fundamentals.
-- SQL, relational databases, PostgreSQL and HTTP/REST fundamentals.
-
-**What I Implemented**
-
-- Practised PostgreSQL database creation, table creation and SQL queries.
-
-## Day 3 – Introduction to Spring Boot
-
-**What I Learned**
-
-- Spring Boot, IoC and Dependency Injection.
-- Controller-Service-Repository architecture.
-- Spring Data JPA and Hibernate.
-
-**What I Implemented**
-
-- Created the initial Spring Boot application.
-- Configured Maven dependencies and PostgreSQL connectivity.
-
-## Day 4 – Task Manager REST API
-
-**What I Learned**
-
-- JPA entities, repositories, services and controllers.
-- CRUD operations and REST request/response flow.
-
-**What I Implemented**
-
-- Built the Task entity and CRUD endpoints.
-- Connected the application to PostgreSQL and tested APIs using Postman.
-
-## Day 5 – Validation, Exception Handling and DTO Mapping
-
-**What I Learned**
-
-- Jakarta Bean Validation and custom exceptions.
-- Global exception handling.
-- DTO-based API design and MapStruct.
-
-**What I Implemented**
-
-- Added request and response DTOs.
-- Integrated MapStruct, validation and centralized exception handling.
-
-## Day 6 – JPA Relationships, Transactions and Fetch Optimization
-
-**What I Learned**
-
-- Bidirectional entity relationships and transaction management.
-- LAZY/EAGER fetching and Hibernate proxies.
-- N+1 query problem and fetch optimization concepts.
-
-**What I Implemented**
-
-- Added the User entity and User–Task relationship.
-- Introduced service-level transactions and configured lazy loading.
-
-## Day 7 – Automated Testing
-
-**What I Learned**
-
-- Unit, repository, controller and integration testing.
-- JUnit 5, Mockito, MockMvc, `@DataJpaTest` and `@SpringBootTest`.
-
-**What I Implemented**
-
-- Added tests for TaskService and UserService.
-- Added repository, entity, controller and application integration tests.
-- Tested the complete User–Task workflow.
-
-## Day 8 – Spring Security, Database Authentication and BCrypt
+## Day 10 -- RBAC, Resource-Level Authorization and Security Verification
 
 ### What I Learned
 
-- Introduction to Spring Security and its role in securing REST APIs.
-- Difference between authentication and authorization.
-- SecurityFilterChain and custom security configuration.
-- HTTP Basic authentication and form-based login.
-- CSRF protection and stateless session management.
-- Database-backed authentication using UserDetailsService.
-- DaoAuthenticationProvider and AuthenticationProvider.
-- Password hashing using BCrypt, including salting, encoding and password matching.
+**1. Role-Based Access Control (RBAC)**
+
+-   Understanding the difference between authentication and
+    authorization.
+-   Understanding how authentication establishes the identity of a user
+    and authorization determines which actions the user is permitted to
+    perform.
+-   Understanding the difference between HTTP 401 Unauthorized and HTTP
+    403 Forbidden responses.
+-   Learning how roles are represented in Spring Security using
+    `GrantedAuthority`.
+-   Understanding the `ROLE_` prefix convention used by `hasRole()`.
+-   Learning how endpoint authorization rules are evaluated in
+    declaration order, with the first matching rule taking effect.
+-   Understanding why registration requests must not allow users to
+    assign privileged roles to themselves.
+
+**2. Role Management and Database Representation**
+
+-   Understanding how to represent roles using a Java enum.
+-   Learning why `@Enumerated(EnumType.STRING)` is preferable to ordinal
+    storage for roles.
+-   Understanding how a default role can be assigned to newly registered
+    users.
+-   Learning how role information is loaded from the database and
+    exposed through the authenticated user's principal.
+-   Understanding why administrative role changes should be performed
+    through a trusted administrative process rather than public
+    registration.
+
+**3. Resource-Level Authorization and Task Ownership**
+
+-   Understanding why role-based authorization alone is insufficient to
+    protect individual resources.
+-   Learning how to identify the authenticated user through
+    `@AuthenticationPrincipal`.
+-   Understanding why resource ownership must be derived from the
+    authenticated identity rather than a user ID supplied by the client.
+-   Learning how service-layer ownership checks prevent insecure direct
+    object reference (IDOR) vulnerabilities.
+-   Understanding how returning the same not-found response for
+    nonexistent and non-owned resources avoids revealing whether another
+    user's resource exists.
+-   Understanding why object identifiers should be compared using
+    `.equals()` rather than `==`.
+
+**4. Spring Security Authorization Configuration**
+
+-   Understanding how to configure URL-level access restrictions in
+    `SecurityFilterChain`.
+-   Learning how to permit public authentication and registration
+    endpoints.
+-   Understanding how to restrict selected endpoints to administrators.
+-   Learning how to require authentication for all remaining protected
+    endpoints.
+-   Understanding the role of the `/error` endpoint in Spring Boot error
+    dispatching and why its authorization configuration can affect the
+    response observed by clients.
+
+**5. Security Verification and Automated Testing**
+
+-   Understanding how to verify authentication, role-based authorization
+    and resource ownership using separate test scenarios.
+-   Learning how to test requests with missing or valid Bearer tokens.
+-   Understanding the difference between a request rejected because the
+    user is unauthenticated (401) and one rejected because the
+    authenticated user lacks permission (403).
+-   Learning how Spring Security test support can simulate authenticated
+    users and authorities in controller tests.
+-   Understanding how integration tests can verify the complete
+    registration, login and JWT-protected request lifecycle.
 
 ### What I Implemented
 
-- Created SecurityConfig.java with a custom SecurityFilterChain.
-- Configured HTTP Basic authentication and stateless session management.
-- Implemented database-backed authentication using UserDetailsService and DaoAuthenticationProvider.
-- Integrated BCryptPasswordEncoder with strength 12 for password hashing.
-- Updated user registration to store hashed passwords instead of plaintext passwords.
-- Centralized password encoding by defining a PasswordEncoder bean in SecurityConfig.
-- Injected the PasswordEncoder into UserService and configured the authentication provider to use the same bean.
+**1. Role Model and Safe Registration**
 
-### Day 8 Outcome
+-   Created a `Role` enum containing `USER` and `ADMIN`.
+-   Added a `role` field to the `User` entity.
+-   Configured the role field with `@Enumerated(EnumType.STRING)` so the
+    database stores readable role names instead of numeric ordinals.
+-   Set `USER` as the default role for newly registered users.
+-   Kept the role field out of `UserRequestDTO`, preventing users from
+    assigning themselves an administrative role during public
+    registration.
+-   Used a trusted SQL update to promote selected users to the `ADMIN`
+    role.
 
-The Task Manager backend now supports basic Spring Security configuration with HTTP Basic authentication and database-backed user authentication.
+**2. Loading Roles into Spring Security**
 
-Password hashing has been centralized using a Spring-managed PasswordEncoder bean, ensuring consistent password encoding during registration and verification during authentication.
+-   Updated `UserPrincipal.getAuthorities()` to expose the user's role
+    as a Spring Security authority using the `ROLE_` prefix.
+-   Configured authorization rules in `SecurityConfig`.
+-   Allowed unauthenticated access to `/api/login` and `/api/register`.
+-   Restricted `GET /api/users` and `GET /api/tasks` to users with the
+    `ADMIN` role.
+-   Allowed authenticated users to access the remaining protected
+    endpoints.
+-   Permitted `/error` so that Spring Boot error dispatching would not
+    incorrectly replace an original authorization response with an
+    authentication response.
 
----
+**3. User-Level Resource Authorization**
 
-## Day 9 – JWT Authentication and Token Validation
+-   Added `getUserId()` to `UserPrincipal` to expose the authenticated
+    user's database ID.
+-   Used `@AuthenticationPrincipal UserPrincipal` in controllers to
+    obtain the identity established by the JWT authentication flow.
+-   Removed `userId` from `TaskRequestDTO`.
+-   Updated task creation so that the task owner is derived from the
+    authenticated principal rather than supplied by the request body.
+-   Added a `getOwnedTask(taskId, userId)` helper in `TaskService`.
+-   Configured the helper to throw `TaskNotFoundException` when a task
+    does not exist or does not belong to the requesting user.
+-   Applied the ownership check to `getTaskById`, `updateTask` and
+    `deleteTask`.
+-   Returned the same not-found response for nonexistent and non-owned
+    tasks, avoiding disclosure of another user's task existence.
+-   Used `.equals()` for ID comparisons.
+-   Replaced `/api/users/{userId}/tasks` with `/api/users/me/tasks`,
+    removing the opportunity to tamper with another user's ID in that
+    endpoint.
 
-### What I Learned
+**4. Manual Security Verification**
 
-**1. Introduction to JWT Authentication**
+-   Tested the application using two temporary users with different
+    identities and multiple tasks.
+-   Verified registration, login and JWT-protected requests.
+-   Verified that administrator-only endpoints reject ordinary users and
+    allow administrators.
+-   Verified that users can access their own tasks but cannot retrieve,
+    update or delete another user's tasks.
+-   Verified the `/api/users/me/tasks` endpoint.
+-   Investigated and fixed JWT tokens becoming invalid after application
+    restarts because the development signing key was being regenerated
+    on startup.
+-   Investigated and fixed the `/error` dispatch behaviour that caused
+    an original 403 response to appear as a 401.
+-   Ran endpoint checks using `curl` against the running application.
 
-- Understanding JSON Web Tokens (JWT) and their purpose in stateless authentication.
-- Understanding how JWT-based authentication differs from HTTP Basic authentication.
-- Learning how JWT allows the server to authenticate requests without relying on an HTTP session.
+**5. Automated Security and Integration Tests**
 
-**2. JWT Structure and Token Handling**
+-   Added the `spring-boot-starter-security-test` dependency.
+-   Updated controller tests to run with the application's security
+    rules and simulated authenticated `USER` and `ADMIN` identities.
+-   Updated service and repository tests to match the revised
+    application behaviour.
+-   Added an integration test covering registration, login and
+    authenticated requests using a Bearer JWT.
+-   Verified resource ownership by checking that another user's task
+    request returns 404.
+-   Verified role-based authorization through 403 and 200 responses for
+    restricted endpoints.
+-   Verified that requests without a token receive 401.
+-   Verified that registered passwords are stored as hashes and newly
+    registered users receive the `USER` role.
+-   Executed the complete test suite successfully: **65 tests, 0
+    failures**.
 
-- Understanding the components of a JWT.
-- Learning how the server extracts the token supplied by the client.
-- Understanding how the username can be extracted from the token.
-- Understanding the importance of validating a token before trusting its claims.
+**6. Implementation Issues and Lessons**
 
-**3. JWT Validation**
+-   Observed that Hibernate `ddl-auto=update` does not reliably apply
+    every desired schema constraint, including all unique and NOT NULL
+    changes. Database constraints must be inspected and managed
+    deliberately rather than assuming automatic schema updates applied
+    them.
+-   Resolved a dependency-injection issue by ensuring `JwtFilter` was
+    registered as a Spring-managed component.
+-   Corrected incorrect IDE auto-imports, including an unrelated
+    `UserPrincipal` class and the wrong `ApplicationContext` type.
 
-- Understanding how the server validates an incoming JWT.
-- Learning how token validation helps ensure that the request is associated with a valid authenticated user.
-- Understanding the importance of rejecting invalid tokens instead of trusting the username directly.
+### Day 10 Outcome
 
-**4. JWT Authentication Filter**
+The Task Manager backend now supports role-based authorization and
+user-level resource ownership checks on top of JWT authentication.
 
-- Understanding the purpose of a custom JWT filter.
-- Learning how the filter intercepts incoming HTTP requests.
-- Understanding how the filter extracts the JWT and retrieves the username.
-- Understanding how the filter validates the token before proceeding with authentication.
+Roles are stored in the database and loaded into Spring Security as
+authorities. Public registration assigns the default `USER` role and
+does not expose a way for clients to register themselves as
+administrators. Selected endpoints are restricted to administrators,
+while protected endpoints require authentication.
 
-**5. Security Filter Chain Integration**
+Task ownership is derived from the authenticated principal rather than
+client-supplied user IDs. Users can access and modify their own tasks
+but cannot access another user's tasks, even when they know the task ID.
+The application returns a consistent 404 response for nonexistent and
+non-owned tasks.
 
-- Understanding how custom filters are integrated into Spring Security's SecurityFilterChain.
-- Learning how the JWT filter participates in the request authentication lifecycle.
-- Understanding why JWT validation must happen before protected endpoints are accessed.
+The security behaviour was verified manually with `curl` and through the
+automated test suite. The complete suite now passes with **65 tests and
+0 failures**, including registration, login, JWT authentication, RBAC,
+ownership checks and password hashing.
 
-### What I Implemented
+This completes the JWT and RBAC work for the current specialization
+exercise and establishes a practical security foundation for the next
+T03-M04 topics: OAuth 2.0, caching and asynchronous processing.
 
-**1. JWT Filter Implementation**
-
-- Implemented a custom JWT authentication filter in the Task Manager backend.
-- Configured the filter to extract the JWT supplied by the client.
-- Implemented username extraction from the received token.
-- Added token validation to verify the JWT before proceeding with authentication.
-
-**2. Security Filter Chain Integration**
-
-- Integrated the custom JWT filter into the Spring Security filter chain.
-- Configured the filter to process incoming requests as part of the security lifecycle.
-- Established the JWT validation flow before requests reach protected endpoints.
-
-**3. JWT Request Authentication Flow**
-
-The current JWT validation flow is:
-
-1. The client sends an HTTP request containing a JWT.
-2. The JWT filter intercepts the incoming request.
-3. The filter extracts the token supplied by the client.
-4. The username is extracted from the token.
-5. The token is validated.
-6. The validated token is used as the basis for the authentication process within Spring Security.
-7. The request continues through the security filter chain.
-
-### Day 9 Outcome
-
-The Task Manager backend now has a custom JWT filter integrated into the Spring Security filter chain.
-
-The filter extracts the JWT from incoming requests, retrieves the username and validates the token before allowing the request to proceed through the authentication process.
-
-This establishes the foundation for stateless JWT-based authentication and further authorization mechanisms such as Role-Based Access Control (RBAC).
-
----
+------------------------------------------------------------------------
 
 # Internship Progress
 
 ## T03-M01: Common Foundation
 
-- [x] Environment setup
-- [x] Git/GitHub workflow
-- [x] Setup checklist and learning note
+-   [x] Environment setup
+-   [x] Git/GitHub workflow
+-   [x] Setup checklist and learning note
 
 ## T03-M02: Core Fundamentals
 
-- [x] Object-Oriented Programming
-- [x] Data Structures and Algorithms
-- [x] SQL fundamentals
-- [x] HTTP fundamentals
+-   [x] Object-Oriented Programming
+-   [x] Data Structures and Algorithms
+-   [x] SQL fundamentals
+-   [x] HTTP fundamentals
 
 ## T03-M03: Applied Development
 
-- [x] Spring Boot fundamentals
-- [x] REST API development
-- [x] Spring Data JPA and Hibernate
-- [x] Bean Validation
-- [x] Custom and global exception handling
-- [x] DTO-based API design
-- [x] MapStruct integration
-- [x] JPA entity relationships
-- [x] Transaction management
-- [x] JPA fetch strategies and Hibernate fundamentals
-- [x] N+1 query problem and optimization concepts
-- [x] Service-layer unit testing using JUnit and Mockito
-- [x] Repository and entity testing
-- [x] Controller testing using MockMvc
-- [x] Application integration testing
-- [x] Task Manager applied exercise
-- [x] Final M03 review and evidence organization
+-   [x] Spring Boot fundamentals
+-   [x] REST API development
+-   [x] Spring Data JPA and Hibernate
+-   [x] Bean Validation
+-   [x] Custom and global exception handling
+-   [x] DTO-based API design
+-   [x] MapStruct integration
+-   [x] JPA entity relationships
+-   [x] Transaction management
+-   [x] JPA fetch strategies and Hibernate fundamentals
+-   [x] N+1 query problem and optimization concepts
+-   [x] Service-layer unit testing using JUnit and Mockito
+-   [x] Repository and entity testing
+-   [x] Controller testing using MockMvc
+-   [x] Application integration testing
+-   [x] Task Manager applied exercise
+-   [x] Final M03 review and evidence organization
 
 ## T03-M04: Advanced Specialization
 
-- [x] Basic Spring Security configuration
-- [x] HTTP Basic authentication
-- [x] Database-backed authentication using UserDetailsService
-- [x] BCrypt password hashing
-- [x] Centralized PasswordEncoder configuration
-- [x] JWT authentication filter implementation
-- [x] JWT extraction and validation
-- [x] JWT filter integration into SecurityFilterChain
-- [ ] Complete JWT authentication flow and verification testing
-- [ ] Role-Based Access Control (RBAC)
-- [ ] User-level resource authorization
-- [ ] OAuth 2.0 fundamentals
-- [ ] Caching and cache invalidation
-- [ ] Asynchronous processing
+-   [x] Basic Spring Security configuration
+-   [x] HTTP Basic authentication
+-   [x] Database-backed authentication using UserDetailsService
+-   [x] BCrypt password hashing
+-   [x] Centralized PasswordEncoder configuration
+-   [x] JWT authentication filter implementation
+-   [x] JWT extraction and validation
+-   [x] JWT filter integration into SecurityFilterChain
+-   [x] End-to-end JWT authentication and verification
+-   [x] Role-Based Access Control (RBAC)
+-   [x] User-level resource authorization and task ownership
+-   [ ] OAuth 2.0 fundamentals
+-   [ ] Caching and cache invalidation
+-   [ ] Asynchronous processing
+-   [ ] Specialization demo and design-choice explanation
 
 ## T03-M05: Production Readiness
 
-- [ ] System design
-- [ ] Automated testing and quality review
-- [ ] API documentation
-- [ ] Deployment
+-   [ ] System design
+-   [ ] Automated testing and quality review
+-   [ ] API documentation
+-   [ ] Deployment
 
 ## T03-M06: Capstone
 
-- [ ] LedgerX payment-processing backend
-- [ ] Payment lifecycle and state management
-- [ ] Idempotency and transaction safety
-- [ ] Double-entry ledger
-- [ ] Webhooks and retry handling
-- [ ] Reconciliation and audit logging
-- [ ] Final demonstration
+-   [ ] LedgerX payment-processing backend
+-   [ ] Payment lifecycle and state management
+-   [ ] Idempotency and transaction safety
+-   [ ] Double-entry ledger
+-   [ ] Webhooks and retry handling
+-   [ ] Reconciliation and audit logging
+-   [ ] Final demonstration
 
----
+------------------------------------------------------------------------
 
 # Current Project
 
 ## Task Manager REST API
 
-**Status:** CRUD endpoints implemented with DTO-based request and response handling using MapStruct, User–Task relationships, service-level transaction management, validation, centralized exception handling and automated tests. Basic Spring Security configuration, database-backed HTTP Basic authentication and centralized BCrypt password hashing have also been implemented. A custom JWT filter has been integrated into the SecurityFilterChain to extract usernames and validate incoming tokens.
-
-**Repository:** [Add your GitHub repository link here]
+**Status:** The Task Manager backend now includes CRUD endpoints,
+DTO-based request and response handling with MapStruct, User--Task
+relationships, service-layer transaction management, validation,
+centralized exception handling and automated tests. Security includes
+database-backed authentication, BCrypt password hashing, JWT
+authentication, database-backed roles, role-based endpoint restrictions
+and service-layer task ownership checks.
 
 ### Current Architecture
 
-- **Entity:** Represents the Task and User database models.
-- **Repository:** Handles database operations through Spring Data JPA.
-- **Service:** Contains application logic and coordinates repository and mapper operations.
-- **Controller:** Exposes REST endpoints and handles HTTP requests and responses.
-- **DTOs:** Define the API request and response structures.
-- **Mapper:** Uses MapStruct to convert between DTOs and entities.
-- **Exception Handler:** Centralizes application exception handling.
-- **Security Configuration:** Configures Spring Security, HTTP Basic authentication, stateless request handling and the security filter chain.
-- **Authentication Provider:** Uses DaoAuthenticationProvider and UserDetailsService for database-backed authentication.
-- **Password Encoder:** Uses a centralized BCrypt-backed PasswordEncoder bean to hash passwords before storing them.
-- **JWT Filter:** Extracts the incoming JWT, retrieves the username and validates the token before proceeding through the security chain.
-- **Tests:** Verify service logic, repository behaviour, controller endpoints and complete application workflows.
+-   **Entity:** Represents the Task and User database models, including
+    the user's role.
+-   **Repository:** Handles database operations through Spring Data JPA.
+-   **Service:** Contains application logic, coordinates repository and
+    mapper operations, and enforces task ownership.
+-   **Controller:** Exposes REST endpoints and obtains the authenticated
+    user through `@AuthenticationPrincipal`.
+-   **DTOs:** Define API request and response structures without
+    allowing clients to supply trusted ownership or role information.
+-   **Mapper:** Uses MapStruct to convert between DTOs and entities.
+-   **Exception Handler:** Centralizes application exception handling.
+-   **Security Configuration:** Configures Spring Security, stateless
+    request handling, public routes, administrator-only routes and
+    authenticated routes.
+-   **Authentication Provider:** Uses database-backed authentication
+    through `DaoAuthenticationProvider` and `UserDetailsService`.
+-   **Password Encoder:** Uses a centralized BCrypt-backed
+    `PasswordEncoder` bean.
+-   **JWT Filter:** Extracts and validates incoming Bearer tokens and
+    establishes the authenticated principal for protected requests.
+-   **User Principal:** Exposes the authenticated user's identity and
+    granted authorities.
+-   **Role Model:** Uses `USER` and `ADMIN` roles, stored as strings in
+    the database and exposed to Spring Security using the `ROLE_`
+    prefix.
+-   **Ownership Authorization:** Ensures task retrieval, updates and
+    deletion are restricted to the authenticated owner.
+-   **Tests:** Cover service logic, repository behaviour, controller
+    security, registration, login, JWT authentication, RBAC and resource
+    ownership. The full test suite currently passes with 65 tests and 0
+    failures.
 
----
+------------------------------------------------------------------------
 
 # Next Steps
 
-## Immediate Next Steps – T03-M04
+## Immediate Next Steps -- T03-M04
 
-### 1. Complete JWT Authentication
+### 1. OAuth 2.0 Fundamentals
 
-- Complete and verify the end-to-end JWT authentication flow.
-- Test valid, invalid, expired and missing tokens.
-- Verify that unauthenticated requests cannot access protected endpoints.
-- Understand how the SecurityContext stores the authenticated user.
+-   Understand the purpose of OAuth 2.0 and the roles of the resource
+    owner, client, authorization server and resource server.
+-   Study the Authorization Code flow.
+-   Understand scopes, access tokens, refresh tokens and PKCE.
+-   Understand the difference between OAuth 2.0 and JWT.
+-   Explore how OAuth 2.0 concepts integrate with Spring Security.
 
-### 2. Role-Based Access Control (RBAC)
+### 2. Caching and Cache Invalidation
 
-- Understand the difference between roles and authorities.
-- Introduce ROLE_USER and ROLE_ADMIN.
-- Restrict endpoints based on roles.
-- Implement user-level task ownership authorization.
-- Test authorized and unauthorized requests.
+-   Understand why caching is used in backend applications.
+-   Learn the Spring Cache abstraction and caching annotations.
+-   Understand cache keys, TTL and eviction.
+-   Study cache invalidation and consistency between the cache and
+    database.
+-   Implement and verify a suitable caching use case in the Task Manager
+    backend.
 
-### 3. OAuth 2.0 Fundamentals
+### 3. Asynchronous Processing
 
-- Understand OAuth 2.0 architecture and authorization flows.
-- Learn the Authorization Code flow.
-- Understand the differences between OAuth 2.0 and JWT.
+-   Understand synchronous and asynchronous execution.
+-   Learn asynchronous processing using `@Async` and
+    `CompletableFuture`.
+-   Understand `ThreadPoolTaskExecutor`, thread-pool sizing and
+    execution behaviour.
+-   Study exception handling and common pitfalls in asynchronous
+    methods.
+-   Implement a suitable background-processing use case.
 
-### 4. Caching and Asynchronous Processing
+### 4. Specialization Evidence
 
-- Learn Spring Cache and caching annotations.
-- Understand cache invalidation and consistency.
-- Learn asynchronous processing using @Async.
-- Understand background tasks and thread-pool execution.
+-   Demonstrate the completed JWT authentication and RBAC
+    implementation.
+-   Demonstrate that users can access only their own tasks.
+-   Demonstrate the OAuth, caching and asynchronous-processing features
+    as they are completed.
+-   Prepare a short explanation of the design choices made for each
+    specialization topic.
+-   Maintain clean Git commits and update the Daily Learning Log with
+    verifiable milestone evidence.
