@@ -23,8 +23,8 @@ public class UserPrincipal implements UserDetails{
     //this is to tell the role of the current user
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        // TODO Auto-generated method stub
-        return Collections.singleton(new SimpleGrantedAuthority("ROLE_USER"));
+        //returning the role of the current user
+        return Collections.singleton(new SimpleGrantedAuthority("ROLE_"+user.getRole().name()));
     }
 
     @Override

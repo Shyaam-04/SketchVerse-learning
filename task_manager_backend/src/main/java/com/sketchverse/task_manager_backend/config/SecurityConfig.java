@@ -49,6 +49,8 @@ public class SecurityConfig {
         httpRequest.authorizeHttpRequests(request -> request
             .requestMatchers(HttpMethod.POST, "/api/login", "/api/register")
             .permitAll()
+            .requestMatchers(HttpMethod.GET, "/api/users", "/api/tasks")
+            .hasRole("ADMIN")
             .anyRequest().authenticated());
         
         //enabling custom login form provided by Spring Security. Cannot be used when our http is stateless
