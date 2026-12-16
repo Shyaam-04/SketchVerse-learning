@@ -2,7 +2,7 @@ package com.sketchverse.task_manager_backend;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -19,13 +19,16 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import com.sketchverse.task_manager_backend.model.Role;
 import com.sketchverse.task_manager_backend.model.Task;
 import com.sketchverse.task_manager_backend.model.TaskStatus;
+import com.sketchverse.task_manager_backend.model.User;
 import com.sketchverse.task_manager_backend.repository.TaskRepo;
 import com.sketchverse.task_manager_backend.repository.UserRepo;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+//runs the whole application (real security, JWT, services and an in-memory H2 database)
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:taskmanager-integration;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE",
         "spring.datasource.driver-class-name=org.h2.Driver",
@@ -35,6 +38,8 @@ import tools.jackson.databind.ObjectMapper;
 })
 @AutoConfigureMockMvc
 class TaskManagerIntegrationTest {
+
+    private static final String PASSWORD = "test-password";
 
     @Autowired
     private MockMvc mockMvc;
@@ -55,25 +60,14 @@ class TaskManagerIntegrationTest {
     }
 
     @Test
-    void userTaskWorkflowPersistsChangesAcrossHttpRequests() throws Exception {
-        MvcResult userCreation = mockMvc.perform(post("/api/users")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "username": "Ada",
-                                  "email": "ada@gmail.com",
-                                  "password": "test-password"
-                                }
-                                """))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.username").value("Ada"))
-                .andReturn();
+    void ownerCanCreateReadUpdateAndDeleteOwnTask() throws Exception {
+        long adaId = register("Ada", "ada@gmail.com");
+        long graceId = register("Grace", "grace@gmail.com");
+        String adaToken = login("Ada");
 
-        JsonNode userResponse = objectMapper.readTree(userCreation.getResponse().getContentAsString());
-        long userId = userResponse.get("userId").asLong();
-        assertNotNull(userRepo.findById(userId).orElse(null));
-
+        //owner comes from the token: the "userId" of Grace in the body is ignored
         MvcResult taskCreation = mockMvc.perform(post("/api/tasks")
+                        .header("Authorization", "Bearer " + adaToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -82,34 +76,28 @@ class TaskManagerIntegrationTest {
                                   "status": "IN_PROGRESS",
                                   "userId": %d
                                 }
-                                """.formatted(userId)))
+                                """.formatted(graceId)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.title").value("Plan launch"))
-                .andExpect(jsonPath("$.status").value("IN_PROGRESS"))
-                .andExpect(jsonPath("$.userId").value(userId))
+                .andExpect(jsonPath("$.userId").value(adaId))
                 .andReturn();
 
-        JsonNode taskResponse = objectMapper.readTree(taskCreation.getResponse().getContentAsString());
-        long taskId = taskResponse.get("id").asLong();
-        Task createdTask = taskRepo.findById(taskId).orElseThrow();
-        assertEquals(userId, createdTask.getUser().getUserId());
+        long taskId = readJson(taskCreation).get("id").asLong();
+        assertEquals(adaId, taskRepo.findById(taskId).orElseThrow().getUser().getUserId());
 
-        mockMvc.perform(get("/api/users/{userId}/tasks", userId))
+        mockMvc.perform(get("/api/users/me/tasks").header("Authorization", "Bearer " + adaToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].id").value(taskId))
-                .andExpect(jsonPath("$[0].title").value("Plan launch"));
+                .andExpect(jsonPath("$[0].id").value(taskId));
+
+        mockMvc.perform(get("/api/tasks/{taskId}", taskId).header("Authorization", "Bearer " + adaToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Plan launch"));
 
         mockMvc.perform(put("/api/tasks/{taskId}", taskId)
+                        .header("Authorization", "Bearer " + adaToken)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "title": "Launch complete",
-                                  "description": "Release is ready",
-                                  "status": "COMPLETED",
-                                  "userId": %d
-                                }
-                                """.formatted(userId)))
+                        .content(taskBody("Launch complete", "COMPLETED")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Launch complete"))
                 .andExpect(jsonPath("$.status").value("COMPLETED"));
@@ -117,21 +105,134 @@ class TaskManagerIntegrationTest {
         Task updatedTask = taskRepo.findById(taskId).orElseThrow();
         assertEquals("Launch complete", updatedTask.getTitle());
         assertEquals(TaskStatus.COMPLETED, updatedTask.getStatus());
-        assertEquals(userId, updatedTask.getUser().getUserId());
 
-        mockMvc.perform(delete("/api/tasks/{taskId}", taskId))
+        mockMvc.perform(delete("/api/tasks/{taskId}", taskId).header("Authorization", "Bearer " + adaToken))
                 .andExpect(status().isNoContent());
 
         assertFalse(taskRepo.findById(taskId).isPresent());
-        mockMvc.perform(get("/api/users/{userId}/tasks", userId))
+        mockMvc.perform(get("/api/users/me/tasks").header("Authorization", "Bearer " + adaToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
     }
 
     @Test
-    void retrievingTasksForUnknownUserReturnsNotFoundErrorResponse() throws Exception {
-        mockMvc.perform(get("/api/users/{userId}/tasks", 999999L))
+    void otherUserCannotReadUpdateOrDeleteSomeoneElsesTask() throws Exception {
+        register("Ada", "ada@gmail.com");
+        register("Grace", "grace@gmail.com");
+        String adaToken = login("Ada");
+        String graceToken = login("Grace");
+
+        MvcResult taskCreation = mockMvc.perform(post("/api/tasks")
+                        .header("Authorization", "Bearer " + adaToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(taskBody("Ada's task", "PENDING")))
+                .andExpect(status().isCreated())
+                .andReturn();
+        long taskId = readJson(taskCreation).get("id").asLong();
+
+        mockMvc.perform(get("/api/tasks/{taskId}", taskId).header("Authorization", "Bearer " + graceToken))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.error").value("User not found!"));
+                .andExpect(jsonPath("$.error").value("Task not found with id: " + taskId));
+
+        mockMvc.perform(put("/api/tasks/{taskId}", taskId)
+                        .header("Authorization", "Bearer " + graceToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(taskBody("Hacked", "COMPLETED")))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(delete("/api/tasks/{taskId}", taskId).header("Authorization", "Bearer " + graceToken))
+                .andExpect(status().isNotFound());
+
+        //Ada's task must be untouched
+        Task task = taskRepo.findById(taskId).orElseThrow();
+        assertEquals("Ada's task", task.getTitle());
+
+        mockMvc.perform(get("/api/users/me/tasks").header("Authorization", "Bearer " + graceToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void adminOnlyEndpointsAreForbiddenForUsersAndAllowedForAdmins() throws Exception {
+        register("Ada", "ada@gmail.com");
+        register("Boss", "boss@gmail.com");
+        User boss = userRepo.findByUsername("Boss");
+        boss.setRole(Role.ADMIN);
+        userRepo.save(boss);
+
+        String userToken = login("Ada");
+        String adminToken = login("Boss");
+
+        mockMvc.perform(get("/api/users").header("Authorization", "Bearer " + userToken))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/tasks").header("Authorization", "Bearer " + userToken))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(get("/api/users").header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2));
+        mockMvc.perform(get("/api/tasks").header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void requestsWithoutTokenAreUnauthorized() throws Exception {
+        mockMvc.perform(get("/api/users/me/tasks"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/tasks/{taskId}", 1L))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void newUsersAreRegisteredWithUserRoleAndHashedPassword() throws Exception {
+        register("Ada", "ada@gmail.com");
+
+        User ada = userRepo.findByUsername("Ada");
+        assertEquals(Role.USER, ada.getRole());
+        assertTrue(ada.getPassword().startsWith("$2"), "password should be stored as a BCrypt hash");
+    }
+
+    private long register(String username, String email) throws Exception {
+        MvcResult result = mockMvc.perform(post("/api/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "username": "%s",
+                                  "email": "%s",
+                                  "password": "%s"
+                                }
+                                """.formatted(username, email, PASSWORD)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        return readJson(result).get("userId").asLong();
+    }
+
+    private String login(String username) throws Exception {
+        return mockMvc.perform(post("/api/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "username": "%s",
+                                  "password": "%s"
+                                }
+                                """.formatted(username, PASSWORD)))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+    }
+
+    private JsonNode readJson(MvcResult result) throws Exception {
+        return objectMapper.readTree(result.getResponse().getContentAsString());
+    }
+
+    private static String taskBody(String title, String status) {
+        return """
+                {
+                  "title": "%s",
+                  "description": "Task description",
+                  "status": "%s"
+                }
+                """.formatted(title, status);
     }
 }

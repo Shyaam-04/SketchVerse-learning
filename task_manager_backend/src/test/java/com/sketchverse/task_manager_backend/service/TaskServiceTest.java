@@ -78,11 +78,12 @@ class TaskServiceTest {
     @Test
     void getTaskByIdMapsTaskWhenFound() {
         Task task = task(1L);
+        task.setUser(user(7L));
         TaskResponseDTO expectedResponse = response(1L);
         when(repo.findById(1L)).thenReturn(Optional.of(task));
         when(taskMapper.mapTaskToTaskResponse(task)).thenReturn(expectedResponse);
 
-        assertSame(expectedResponse, taskService.getTaskById(1L));
+        assertSame(expectedResponse, taskService.getTaskById(1L, 7L));
     }
 
     @Test
@@ -91,9 +92,23 @@ class TaskServiceTest {
 
         TaskNotFoundException exception = assertThrows(
                 TaskNotFoundException.class,
-                () -> taskService.getTaskById(42L));
+                () -> taskService.getTaskById(42L, 7L));
 
         assertEquals("Task not found with id: 42", exception.getMessage());
+        verifyNoInteractions(taskMapper);
+    }
+
+    @Test
+    void getTaskByIdThrowsNotFoundWhenTaskBelongsToAnotherUser() {
+        Task task = task(1L);
+        task.setUser(user(7L));
+        when(repo.findById(1L)).thenReturn(Optional.of(task));
+
+        TaskNotFoundException exception = assertThrows(
+                TaskNotFoundException.class,
+                () -> taskService.getTaskById(1L, 8L));
+
+        assertEquals("Task not found with id: 1", exception.getMessage());
         verifyNoInteractions(taskMapper);
     }
 
@@ -140,7 +155,7 @@ class TaskServiceTest {
 
     @Test
     void addTaskAssociatesUserBeforeSavingAndMapsSavedTask() {
-        TaskRequestDTO request = request(7L, TaskStatus.IN_PROGRESS);
+        TaskRequestDTO request = request(TaskStatus.IN_PROGRESS);
         User user = user(7L);
         Task mappedTask = task(0L);
         Task savedTask = task(1L);
@@ -154,7 +169,7 @@ class TaskServiceTest {
         });
         when(taskMapper.mapTaskToTaskResponse(savedTask)).thenReturn(expectedResponse);
 
-        assertSame(expectedResponse, taskService.addTask(request));
+        assertSame(expectedResponse, taskService.addTask(request, 7L));
 
         ArgumentCaptor<Task> taskCaptor = ArgumentCaptor.forClass(Task.class);
         verify(repo).save(taskCaptor.capture());
@@ -165,12 +180,12 @@ class TaskServiceTest {
 
     @Test
     void addTaskThrowsAndDoesNotSaveWhenUserDoesNotExist() {
-        TaskRequestDTO request = request(7L, TaskStatus.PENDING);
+        TaskRequestDTO request = request(TaskStatus.PENDING);
         when(userRepo.findById(7L)).thenReturn(Optional.empty());
 
         InvalidTaskInputException exception = assertThrows(
                 InvalidTaskInputException.class,
-                () -> taskService.addTask(request));
+                () -> taskService.addTask(request, 7L));
 
         assertEquals("User not found!", exception.getMessage());
         verify(repo, never()).save(any(Task.class));
@@ -179,9 +194,11 @@ class TaskServiceTest {
 
     @Test
     void addTaskWithNullRequestThrowsNullPointerException() {
-        assertThrows(NullPointerException.class, () -> taskService.addTask(null));
+        when(userRepo.findById(7L)).thenReturn(Optional.of(user(7L)));
 
-        verifyNoInteractions(userRepo, repo, taskMapper);
+        assertThrows(NullPointerException.class, () -> taskService.addTask(null, 7L));
+
+        verify(repo, never()).save(any(Task.class));
     }
 
     @Test
@@ -191,7 +208,7 @@ class TaskServiceTest {
         Task existingTask = task(taskId);
         existingTask.setUser(owner);
         existingTask.setTitle("Old title");
-        TaskRequestDTO request = request(7L, TaskStatus.IN_PROGRESS);
+        TaskRequestDTO request = request(TaskStatus.IN_PROGRESS);
         request.setTitle("Updated title");
         TaskResponseDTO expectedResponse = response(taskId);
         when(repo.findById(taskId)).thenReturn(Optional.of(existingTask));
@@ -206,7 +223,7 @@ class TaskServiceTest {
         when(repo.save(existingTask)).thenReturn(existingTask);
         when(taskMapper.mapTaskToTaskResponse(existingTask)).thenReturn(expectedResponse);
 
-        assertSame(expectedResponse, taskService.updateTask(request, taskId));
+        assertSame(expectedResponse, taskService.updateTask(request, taskId, 7L));
         assertEquals("Updated title", existingTask.getTitle());
         assertEquals(TaskStatus.IN_PROGRESS, existingTask.getStatus());
         verify(repo).save(existingTask);
@@ -218,26 +235,26 @@ class TaskServiceTest {
 
         TaskNotFoundException exception = assertThrows(
                 TaskNotFoundException.class,
-                () -> taskService.updateTask(request(7L, TaskStatus.PENDING), 3L));
+                () -> taskService.updateTask(request(TaskStatus.PENDING), 3L, 7L));
 
-        assertEquals("No task with id: 3", exception.getMessage());
+        assertEquals("Task not found with id: 3", exception.getMessage());
         verify(repo, never()).save(any(Task.class));
         verifyNoInteractions(taskMapper);
     }
 
     @Test
-    void updateTaskRejectsChangingOwner() {
+    void updateTaskThrowsNotFoundAndDoesNotSaveWhenTaskBelongsToAnotherUser() {
         Task existingTask = task(3L);
         existingTask.setUser(user(7L));
         when(repo.findById(3L)).thenReturn(Optional.of(existingTask));
 
-        InvalidTaskInputException exception = assertThrows(
-                InvalidTaskInputException.class,
-                () -> taskService.updateTask(request(8L, TaskStatus.PENDING), 3L));
+        TaskNotFoundException exception = assertThrows(
+                TaskNotFoundException.class,
+                () -> taskService.updateTask(request(TaskStatus.COMPLETED), 3L, 8L));
 
-        assertEquals("userId cannot be changed!", exception.getMessage());
-        verify(taskMapper, never()).updateTaskFromTaskRequestDTO(any(TaskRequestDTO.class), any(Task.class));
+        assertEquals("Task not found with id: 3", exception.getMessage());
         verify(repo, never()).save(any(Task.class));
+        verifyNoInteractions(taskMapper);
     }
 
     @Test
@@ -245,7 +262,7 @@ class TaskServiceTest {
         Task existingTask = task(3L);
         existingTask.setUser(user(7L));
         existingTask.setStatus(TaskStatus.COMPLETED);
-        TaskRequestDTO request = request(7L, null);
+        TaskRequestDTO request = request(null);
         when(repo.findById(3L)).thenReturn(Optional.of(existingTask));
         doAnswer(invocation -> {
             Task target = invocation.getArgument(1);
@@ -255,7 +272,7 @@ class TaskServiceTest {
         when(repo.save(existingTask)).thenReturn(existingTask);
         when(taskMapper.mapTaskToTaskResponse(existingTask)).thenReturn(response(3L));
 
-        taskService.updateTask(request, 3L);
+        taskService.updateTask(request, 3L, 7L);
 
         assertEquals(TaskStatus.PENDING, existingTask.getStatus());
         verify(repo).save(existingTask);
@@ -264,13 +281,15 @@ class TaskServiceTest {
     @Test
     void deleteTaskDeletesTaskAfterFindingIt() {
         Long taskId = 3L;
-        when(repo.findById(taskId)).thenReturn(Optional.of(task(taskId)));
+        Task task = task(taskId);
+        task.setUser(user(7L));
+        when(repo.findById(taskId)).thenReturn(Optional.of(task));
 
-        taskService.deleteTask(taskId);
+        taskService.deleteTask(taskId, 7L);
 
         InOrder inOrder = inOrder(repo);
         inOrder.verify(repo).findById(taskId);
-        inOrder.verify(repo).deleteById(taskId);
+        inOrder.verify(repo).delete(task);
     }
 
     @Test
@@ -279,10 +298,24 @@ class TaskServiceTest {
 
         TaskNotFoundException exception = assertThrows(
                 TaskNotFoundException.class,
-                () -> taskService.deleteTask(3L));
+                () -> taskService.deleteTask(3L, 7L));
 
         assertEquals("Task not found with id: 3", exception.getMessage());
-        verify(repo, never()).deleteById(3L);
+        verify(repo, never()).delete(any(Task.class));
+    }
+
+    @Test
+    void deleteTaskThrowsNotFoundAndDoesNotDeleteWhenTaskBelongsToAnotherUser() {
+        Task task = task(3L);
+        task.setUser(user(7L));
+        when(repo.findById(3L)).thenReturn(Optional.of(task));
+
+        TaskNotFoundException exception = assertThrows(
+                TaskNotFoundException.class,
+                () -> taskService.deleteTask(3L, 8L));
+
+        assertEquals("Task not found with id: 3", exception.getMessage());
+        verify(repo, never()).delete(any(Task.class));
     }
 
     private static Task task(Long id) {
@@ -299,8 +332,8 @@ class TaskServiceTest {
         return user;
     }
 
-    private static TaskRequestDTO request(Long userId, TaskStatus status) {
-        return new TaskRequestDTO("A task", "Description", status, userId);
+    private static TaskRequestDTO request(TaskStatus status) {
+        return new TaskRequestDTO("A task", "Description", status);
     }
 
     private static TaskResponseDTO response(Long id) {

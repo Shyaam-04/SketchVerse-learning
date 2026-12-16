@@ -46,11 +46,21 @@ public class TaskService {
         return taskList;
     }
 
-    public TaskResponseDTO getTaskById(Long id)
+    private Task getOwnedTask(Long taskId, Long userId)
     {
-        Task task = repo.findById(id).orElseThrow(()->
-            new TaskNotFoundException("Task not found with id: "+id)
+        Task task = repo.findById(taskId).orElseThrow(()->
+            new TaskNotFoundException("Task not found with id: "+taskId)
         );
+        if(!task.getUser().getUserId().equals(userId))
+        {
+            throw new TaskNotFoundException("Task not found with id: "+taskId);
+        }
+        return task;
+    }
+
+    public TaskResponseDTO getTaskById(Long id, Long userId)
+    {
+        Task task = getOwnedTask(id, userId);
 
         TaskResponseDTO taskResponse = taskMapper.mapTaskToTaskResponse(task);
         return taskResponse;
@@ -89,11 +99,9 @@ public class TaskService {
     }
 
     @Transactional
-    public TaskResponseDTO updateTask(TaskRequestDTO requestTask, Long taskId)
+    public TaskResponseDTO updateTask(TaskRequestDTO requestTask, Long taskId, Long userId)
     {
-        Task existingTask = repo.findById(taskId).orElseThrow(()->
-            new TaskNotFoundException("No task with id: "+taskId)
-        );
+        Task existingTask = getOwnedTask(taskId, userId);
 
         taskMapper.updateTaskFromTaskRequestDTO(requestTask, existingTask);
         
@@ -108,12 +116,10 @@ public class TaskService {
     }
 
     @Transactional //we read for id and then delete. READ+WRITE
-    public void deleteTask(Long id)
+    public void deleteTask(Long id, Long userId)
     {
-        repo.findById(id).orElseThrow(()->
-            new TaskNotFoundException("Task not found with id: "+id)
-        );
-        repo.deleteById(id);
+        Task task = getOwnedTask(id, userId);
+        repo.delete(task);
     }
 
 }

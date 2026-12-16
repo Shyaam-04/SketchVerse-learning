@@ -41,9 +41,9 @@ public class TaskController {
     }
 
     @GetMapping("/tasks/{taskId}")
-    public ResponseEntity<TaskResponseDTO> getTaskById(@PathVariable Long taskId)
+    public ResponseEntity<TaskResponseDTO> getTaskById(@PathVariable Long taskId, @AuthenticationPrincipal UserPrincipal userPrincipal)
     {
-        TaskResponseDTO selectedTask = service.getTaskById(taskId);
+        TaskResponseDTO selectedTask = service.getTaskById(taskId, userPrincipal.getUserId());
         return ResponseEntity.ok(selectedTask);
     }
 
@@ -55,16 +55,16 @@ public class TaskController {
     }
 
     @PutMapping("/tasks/{taskId}")
-    public ResponseEntity<TaskResponseDTO> updateTask(@RequestBody @Valid TaskRequestDTO requestTask, @PathVariable Long taskId)
+    public ResponseEntity<TaskResponseDTO> updateTask(@RequestBody @Valid TaskRequestDTO requestTask, @PathVariable Long taskId, @AuthenticationPrincipal UserPrincipal userPrincipal)
     {
-        TaskResponseDTO taskToUpdate = service.updateTask(requestTask, taskId);
+        TaskResponseDTO taskToUpdate = service.updateTask(requestTask, taskId, userPrincipal.getUserId());
         return ResponseEntity.ok(taskToUpdate);
     }
 
     @DeleteMapping("/tasks/{taskId}")
-    public ResponseEntity<Void> deleteTask(@PathVariable Long taskId)
+    public ResponseEntity<Void> deleteTask(@PathVariable Long taskId, @AuthenticationPrincipal UserPrincipal userPrincipal)
     {
-        service.deleteTask(taskId);
+        service.deleteTask(taskId, userPrincipal.getUserId());
         return ResponseEntity.noContent().build();
     }
     

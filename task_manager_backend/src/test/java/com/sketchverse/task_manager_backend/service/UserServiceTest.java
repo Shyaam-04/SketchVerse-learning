@@ -17,6 +17,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
 import com.sketchverse.task_manager_backend.dto.UserRequestDTO;
 import com.sketchverse.task_manager_backend.dto.UserResponseDTO;
 import com.sketchverse.task_manager_backend.exception.UserAlreadyExistsException;
@@ -33,6 +36,15 @@ class UserServiceTest {
     @Mock
     private UserMapper userMapper;
 
+    @Mock
+    private PasswordEncoder passwordEncoder;
+
+    @Mock
+    private AuthenticationManager authenticationManager;
+
+    @Mock
+    private JWTService jwtService;
+
     @InjectMocks
     private UserService userService;
 
@@ -44,6 +56,7 @@ class UserServiceTest {
         UserResponseDTO expectedResponse = new UserResponseDTO(42L, "Ada", "ada@gmail.com");
 
         when(userRepo.findByEmail("ada@gmail.com")).thenReturn(Optional.empty());
+        when(passwordEncoder.encode("test-password")).thenReturn("hashed-password");
         when(userMapper.mapUserRequestToUser(request)).thenReturn(mappedUser);
         when(userRepo.save(mappedUser)).thenReturn(savedUser);
         when(userMapper.mapUserToUserResponseDTO(savedUser)).thenReturn(expectedResponse);
@@ -52,6 +65,8 @@ class UserServiceTest {
 
         assertEquals(42L, actualResponse.getUserId());
         assertEquals("Ada", actualResponse.getUsername());
+        // the password must be hashed before the request is mapped and saved
+        assertEquals("hashed-password", request.getPassword());
 
         ArgumentCaptor<User> savedUserCaptor = ArgumentCaptor.forClass(User.class);
         InOrder inOrder = inOrder(userRepo, userMapper);
@@ -76,14 +91,14 @@ class UserServiceTest {
 
         assertEquals("User already exists!", exception.getMessage());
         verify(userRepo).findByEmail("ada@gmail.com");
-        verifyNoInteractions(userMapper);
+        verifyNoInteractions(userMapper, passwordEncoder);
     }
 
     @Test
     void createUserWithNullRequestCurrentlyThrowsNullPointerExceptionBeforeInteractions() {
         assertThrows(NullPointerException.class, () -> userService.createUser(null));
 
-        verifyNoInteractions(userRepo, userMapper);
+        verifyNoInteractions(userRepo, userMapper, passwordEncoder);
     }
 
     private static User user(String username, String email, Long userId) {

@@ -106,6 +106,7 @@ class TaskRepoTest {
         User user = new User();
         user.setUsername(username);
         user.setEmail(email);
+        user.setPassword("hashed-password");
         return user;
     }
 }
