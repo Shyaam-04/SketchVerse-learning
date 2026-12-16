@@ -29,13 +29,13 @@ public class UserPrincipal implements UserDetails{
 
     @Override
     public @Nullable String getPassword() {
-        // TODO Auto-generated method stub
+        
         return user.getPassword();
     }
 
     @Override
     public String getUsername() {
-        // TODO Auto-generated method stub
+        
         return user.getUsername();
     }
 
@@ -57,6 +57,11 @@ public class UserPrincipal implements UserDetails{
     @Override
     public boolean isEnabled() {
         return true;
+    }
+
+    public Long getUserId()
+    {
+        return user.getUserId();
     }
     
 } 

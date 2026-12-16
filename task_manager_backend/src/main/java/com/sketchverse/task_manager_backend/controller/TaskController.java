@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.sketchverse.task_manager_backend.dto.TaskRequestDTO;
 import com.sketchverse.task_manager_backend.dto.TaskResponseDTO;
+import com.sketchverse.task_manager_backend.model.UserPrincipal;
 import com.sketchverse.task_manager_backend.service.TaskService;
 
 import jakarta.validation.Valid;
@@ -46,9 +48,9 @@ public class TaskController {
     }
 
     @PostMapping("/tasks")
-    public ResponseEntity<TaskResponseDTO> addTask(@RequestBody @Valid TaskRequestDTO task)
+    public ResponseEntity<TaskResponseDTO> addTask(@RequestBody @Valid TaskRequestDTO task, @AuthenticationPrincipal UserPrincipal userPrincipal)
     {
-        TaskResponseDTO savedTask = service.addTask(task);
+        TaskResponseDTO savedTask = service.addTask(task, userPrincipal.getUserId());
         return ResponseEntity.status(HttpStatus.CREATED).body(savedTask);
     }
 

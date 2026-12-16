@@ -76,9 +76,9 @@ public class TaskService {
     //NOTE: for single write, update, delete dont need to use transaction as .save() or .delete()
     //already have their own transaction proxy with them
     @Transactional
-    public TaskResponseDTO addTask(TaskRequestDTO task)
+    public TaskResponseDTO addTask(TaskRequestDTO task, Long userId)
     {
-        User user = userRepo.findById(task.getUserId()).orElseThrow(()->
+        User user = userRepo.findById(userId).orElseThrow(()->
             new InvalidTaskInputException("User not found!")
         );
         Task requestTask = taskMapper.mapTaskRequestToTask(task);
@@ -94,10 +94,6 @@ public class TaskService {
         Task existingTask = repo.findById(taskId).orElseThrow(()->
             new TaskNotFoundException("No task with id: "+taskId)
         );
-        if(!requestTask.getUserId().equals(existingTask.getUser().getUserId()))
-        {
-            throw new InvalidTaskInputException("userId cannot be changed!");
-        }
 
         taskMapper.updateTaskFromTaskRequestDTO(requestTask, existingTask);
         
