@@ -2,372 +2,234 @@
 
 ## Track
 
-**T03 -- Backend Engineering**
+**T03 — Backend Engineering**
 
-## Day 10 -- RBAC, Resource-Level Authorization and Security Verification
+## Day 11 — OAuth 2.0 and Google Login Integration
 
 ### What I Learned
 
-**1. Role-Based Access Control (RBAC)**
+**1. OAuth 2.0 Fundamentals**
 
--   Understanding the difference between authentication and
-    authorization.
--   Understanding how authentication establishes the identity of a user
-    and authorization determines which actions the user is permitted to
-    perform.
--   Understanding the difference between HTTP 401 Unauthorized and HTTP
-    403 Forbidden responses.
--   Learning how roles are represented in Spring Security using
-    `GrantedAuthority`.
--   Understanding the `ROLE_` prefix convention used by `hasRole()`.
--   Learning how endpoint authorization rules are evaluated in
-    declaration order, with the first matching rule taking effect.
--   Understanding why registration requests must not allow users to
-    assign privileged roles to themselves.
+- Understanding the purpose of OAuth 2.0 and how it enables delegated authorization.
+- Learning the roles of the Resource Owner, Client, Authorization Server and Resource Server.
+- Understanding the OAuth 2.0 authorization process and how the different participants interact.
+- Learning the Authorization Code flow and how authorization codes are exchanged for tokens.
+- Understanding the distinction between OAuth 2.0 and JWT.
+- Understanding how OAuth 2.0 integrates with Spring Security.
 
-**2. Role Management and Database Representation**
+**2. Google OAuth2 Login**
 
--   Understanding how to represent roles using a Java enum.
--   Learning why `@Enumerated(EnumType.STRING)` is preferable to ordinal
-    storage for roles.
--   Understanding how a default role can be assigned to newly registered
-    users.
--   Learning how role information is loaded from the database and
-    exposed through the authenticated user's principal.
--   Understanding why administrative role changes should be performed
-    through a trusted administrative process rather than public
-    registration.
+- Understanding how Google acts as an external identity provider.
+- Learning how Spring Security handles OAuth2 login and redirects users to Google's authentication page.
+- Understanding how the application receives the authenticated user's information after successful Google login.
+- Learning how to retrieve user details such as Gmail address and username.
+- Understanding how external authentication can be integrated with an application's existing user management system.
 
-**3. Resource-Level Authorization and Task Ownership**
+**3. OAuth2 and JWT Integration**
 
--   Understanding why role-based authorization alone is insufficient to
-    protect individual resources.
--   Learning how to identify the authenticated user through
-    `@AuthenticationPrincipal`.
--   Understanding why resource ownership must be derived from the
-    authenticated identity rather than a user ID supplied by the client.
--   Learning how service-layer ownership checks prevent insecure direct
-    object reference (IDOR) vulnerabilities.
--   Understanding how returning the same not-found response for
-    nonexistent and non-owned resources avoids revealing whether another
-    user's resource exists.
--   Understanding why object identifiers should be compared using
-    `.equals()` rather than `==`.
+- Understanding why an application may issue its own JWT after successful authentication through an external identity provider.
+- Learning how Google authentication can be connected to the application's existing JWT authentication mechanism.
+- Understanding the difference between Google's tokens and the application's own access token.
+- Learning how the application's JWT can be used for subsequent authenticated API requests.
+- Understanding how external authentication and internal authorization can remain separate.
 
-**4. Spring Security Authorization Configuration**
+**4. User Provisioning and Password Handling**
 
--   Understanding how to configure URL-level access restrictions in
-    `SecurityFilterChain`.
--   Learning how to permit public authentication and registration
-    endpoints.
--   Understanding how to restrict selected endpoints to administrators.
--   Learning how to require authentication for all remaining protected
-    endpoints.
--   Understanding the role of the `/error` endpoint in Spring Boot error
-    dispatching and why its authorization configuration can affect the
-    response observed by clients.
+- Understanding how to create application users when they authenticate through Google for the first time.
+- Learning how to populate user details using information received from the Google account.
+- Understanding how a randomly generated UUID can be used when creating an account that does not use local password authentication.
+- Learning why generated passwords must be hashed before database storage.
+- Understanding the distinction between local authentication credentials and externally managed authentication.
 
-**5. Security Verification and Automated Testing**
+**5. Security Workflow Revision**
 
--   Understanding how to verify authentication, role-based authorization
-    and resource ownership using separate test scenarios.
--   Learning how to test requests with missing or valid Bearer tokens.
--   Understanding the difference between a request rejected because the
-    user is unauthenticated (401) and one rejected because the
-    authenticated user lacks permission (403).
--   Learning how Spring Security test support can simulate authenticated
-    users and authorities in controller tests.
--   Understanding how integration tests can verify the complete
-    registration, login and JWT-protected request lifecycle.
+Revised the complete security workflow implemented throughout the previous days:
+
+- Spring Security configuration and `SecurityFilterChain`.
+- Database-backed authentication using `UserDetailsService`.
+- Password hashing using BCrypt.
+- JWT generation, extraction and validation.
+- JWT filter integration into the Spring Security filter chain.
+- Role-Based Access Control (RBAC).
+- Resource-level authorization and task ownership.
+- OAuth2 login using Google.
+- Integration of Google authentication with the application's JWT-based authentication workflow.
 
 ### What I Implemented
 
-**1. Role Model and Safe Registration**
+**1. Google OAuth2 Login Integration**
 
--   Created a `Role` enum containing `USER` and `ADMIN`.
--   Added a `role` field to the `User` entity.
--   Configured the role field with `@Enumerated(EnumType.STRING)` so the
-    database stores readable role names instead of numeric ordinals.
--   Set `USER` as the default role for newly registered users.
--   Kept the role field out of `UserRequestDTO`, preventing users from
-    assigning themselves an administrative role during public
-    registration.
--   Used a trusted SQL update to promote selected users to the `ADMIN`
-    role.
+- Integrated Google OAuth2 login into the existing Task Management application.
+- Configured the application to authenticate users through their Google accounts.
+- Implemented the OAuth2 login flow using Spring Security.
+- Retrieved the authenticated user's Gmail address and username from the Google account.
 
-**2. Loading Roles into Spring Security**
+**2. OAuth2 to JWT Integration**
 
--   Updated `UserPrincipal.getAuthorities()` to expose the user's role
-    as a Spring Security authority using the `ROLE_` prefix.
--   Configured authorization rules in `SecurityConfig`.
--   Allowed unauthenticated access to `/api/login` and `/api/register`.
--   Restricted `GET /api/users` and `GET /api/tasks` to users with the
-    `ADMIN` role.
--   Allowed authenticated users to access the remaining protected
-    endpoints.
--   Permitted `/error` so that Spring Boot error dispatching would not
-    incorrectly replace an original authorization response with an
-    authentication response.
+- Connected the successful Google OAuth2 login flow to the application's existing JWT authentication mechanism.
+- Implemented the generation of the application's own Bearer JWT after successful Google authentication.
+- Used the generated JWT for subsequent requests to protected application endpoints.
+- Reused the existing JWT authentication workflow instead of relying directly on Google's access token for internal API authentication.
 
-**3. User-Level Resource Authorization**
+**3. Automatic User Creation**
 
--   Added `getUserId()` to `UserPrincipal` to expose the authenticated
-    user's database ID.
--   Used `@AuthenticationPrincipal UserPrincipal` in controllers to
-    obtain the identity established by the JWT authentication flow.
--   Removed `userId` from `TaskRequestDTO`.
--   Updated task creation so that the task owner is derived from the
-    authenticated principal rather than supplied by the request body.
--   Added a `getOwnedTask(taskId, userId)` helper in `TaskService`.
--   Configured the helper to throw `TaskNotFoundException` when a task
-    does not exist or does not belong to the requesting user.
--   Applied the ownership check to `getTaskById`, `updateTask` and
-    `deleteTask`.
--   Returned the same not-found response for nonexistent and non-owned
-    tasks, avoiding disclosure of another user's task existence.
--   Used `.equals()` for ID comparisons.
--   Replaced `/api/users/{userId}/tasks` with `/api/users/me/tasks`,
-    removing the opportunity to tamper with another user's ID in that
-    endpoint.
+- Implemented user creation for users authenticating through Google.
+- Populated the application user's username and email using the authenticated Google account details.
+- Generated a random UUID for the password field of externally authenticated users.
+- Hashed the generated UUID using the application's password-hashing mechanism before storing it in the database.
 
-**4. Manual Security Verification**
+**4. Security Workflow Revision**
 
--   Tested the application using two temporary users with different
-    identities and multiple tasks.
--   Verified registration, login and JWT-protected requests.
--   Verified that administrator-only endpoints reject ordinary users and
-    allow administrators.
--   Verified that users can access their own tasks but cannot retrieve,
-    update or delete another user's tasks.
--   Verified the `/api/users/me/tasks` endpoint.
--   Investigated and fixed JWT tokens becoming invalid after application
-    restarts because the development signing key was being regenerated
-    on startup.
--   Investigated and fixed the `/error` dispatch behaviour that caused
-    an original 403 response to appear as a 401.
--   Ran endpoint checks using `curl` against the running application.
+- Revised the complete Spring Security authentication lifecycle.
+- Reviewed JWT generation, extraction, validation and filter execution.
+- Revised role-based endpoint authorization and authority handling.
+- Reviewed resource ownership checks and authenticated-user identification.
+- Understood how OAuth2 authentication connects with the existing JWT-based authorization workflow.
 
-**5. Automated Security and Integration Tests**
+### Day 11 Outcome
 
--   Added the `spring-boot-starter-security-test` dependency.
--   Updated controller tests to run with the application's security
-    rules and simulated authenticated `USER` and `ADMIN` identities.
--   Updated service and repository tests to match the revised
-    application behaviour.
--   Added an integration test covering registration, login and
-    authenticated requests using a Bearer JWT.
--   Verified resource ownership by checking that another user's task
-    request returns 404.
--   Verified role-based authorization through 403 and 200 responses for
-    restricted endpoints.
--   Verified that requests without a token receive 401.
--   Verified that registered passwords are stored as hashes and newly
-    registered users receive the `USER` role.
--   Executed the complete test suite successfully: **65 tests, 0
-    failures**.
+The Task Management application now supports Google OAuth2 login alongside its existing authentication system.
 
-**6. Implementation Issues and Lessons**
+Users can authenticate through their Google accounts. Following successful Google authentication, the application retrieves their account information, creates an application user when required and generates its own Bearer JWT.
 
--   Observed that Hibernate `ddl-auto=update` does not reliably apply
-    every desired schema constraint, including all unique and NOT NULL
-    changes. Database constraints must be inspected and managed
-    deliberately rather than assuming automatic schema updates applied
-    them.
--   Resolved a dependency-injection issue by ensuring `JwtFilter` was
-    registered as a Spring-managed component.
--   Corrected incorrect IDE auto-imports, including an unrelated
-    `UserPrincipal` class and the wrong `ApplicationContext` type.
+The generated JWT integrates with the existing JWT authentication filter, allowing the application to continue using its established Spring Security authorization rules, RBAC and resource ownership checks.
 
-### Day 10 Outcome
+The implementation also establishes a practical understanding of integrating an external identity provider with an application's internal authentication and authorization architecture.
 
-The Task Manager backend now supports role-based authorization and
-user-level resource ownership checks on top of JWT authentication.
+Day 11 completes the OAuth2 learning and Google login integration work for the current specialization exercise.
 
-Roles are stored in the database and loaded into Spring Security as
-authorities. Public registration assigns the default `USER` role and
-does not expose a way for clients to register themselves as
-administrators. Selected endpoints are restricted to administrators,
-while protected endpoints require authentication.
-
-Task ownership is derived from the authenticated principal rather than
-client-supplied user IDs. Users can access and modify their own tasks
-but cannot access another user's tasks, even when they know the task ID.
-The application returns a consistent 404 response for nonexistent and
-non-owned tasks.
-
-The security behaviour was verified manually with `curl` and through the
-automated test suite. The complete suite now passes with **65 tests and
-0 failures**, including registration, login, JWT authentication, RBAC,
-ownership checks and password hashing.
-
-This completes the JWT and RBAC work for the current specialization
-exercise and establishes a practical security foundation for the next
-T03-M04 topics: OAuth 2.0, caching and asynchronous processing.
-
-------------------------------------------------------------------------
+---
 
 # Internship Progress
 
 ## T03-M01: Common Foundation
 
--   [x] Environment setup
--   [x] Git/GitHub workflow
--   [x] Setup checklist and learning note
+- [x] Environment setup
+- [x] Git/GitHub workflow
+- [x] Setup checklist and learning note
 
 ## T03-M02: Core Fundamentals
 
--   [x] Object-Oriented Programming
--   [x] Data Structures and Algorithms
--   [x] SQL fundamentals
--   [x] HTTP fundamentals
+- [x] Object-Oriented Programming
+- [x] Data Structures and Algorithms
+- [x] SQL fundamentals
+- [x] HTTP fundamentals
 
 ## T03-M03: Applied Development
 
--   [x] Spring Boot fundamentals
--   [x] REST API development
--   [x] Spring Data JPA and Hibernate
--   [x] Bean Validation
--   [x] Custom and global exception handling
--   [x] DTO-based API design
--   [x] MapStruct integration
--   [x] JPA entity relationships
--   [x] Transaction management
--   [x] JPA fetch strategies and Hibernate fundamentals
--   [x] N+1 query problem and optimization concepts
--   [x] Service-layer unit testing using JUnit and Mockito
--   [x] Repository and entity testing
--   [x] Controller testing using MockMvc
--   [x] Application integration testing
--   [x] Task Manager applied exercise
--   [x] Final M03 review and evidence organization
+- [x] Spring Boot fundamentals
+- [x] REST API development
+- [x] Spring Data JPA and Hibernate
+- [x] Bean Validation
+- [x] Custom and global exception handling
+- [x] DTO-based API design
+- [x] MapStruct integration
+- [x] JPA entity relationships
+- [x] Transaction management
+- [x] JPA fetch strategies and Hibernate fundamentals
+- [x] N+1 query problem and optimization concepts
+- [x] Service-layer unit testing using JUnit and Mockito
+- [x] Repository and entity testing
+- [x] Controller testing using MockMvc
+- [x] Application integration testing
+- [x] Task Manager applied exercise
+- [x] Final M03 review and evidence organization
 
 ## T03-M04: Advanced Specialization
 
--   [x] Basic Spring Security configuration
--   [x] HTTP Basic authentication
--   [x] Database-backed authentication using UserDetailsService
--   [x] BCrypt password hashing
--   [x] Centralized PasswordEncoder configuration
--   [x] JWT authentication filter implementation
--   [x] JWT extraction and validation
--   [x] JWT filter integration into SecurityFilterChain
--   [x] End-to-end JWT authentication and verification
--   [x] Role-Based Access Control (RBAC)
--   [x] User-level resource authorization and task ownership
--   [ ] OAuth 2.0 fundamentals
--   [ ] Caching and cache invalidation
--   [ ] Asynchronous processing
--   [ ] Specialization demo and design-choice explanation
+- [x] Basic Spring Security configuration
+- [x] HTTP Basic authentication
+- [x] Database-backed authentication using UserDetailsService
+- [x] BCrypt password hashing
+- [x] Centralized PasswordEncoder configuration
+- [x] JWT authentication filter implementation
+- [x] JWT extraction and validation
+- [x] JWT filter integration into SecurityFilterChain
+- [x] End-to-end JWT authentication and verification
+- [x] Role-Based Access Control (RBAC)
+- [x] User-level resource authorization and task ownership
+- [x] OAuth 2.0 fundamentals
+- [x] Google OAuth2 login integration
+- [x] OAuth2 authentication integrated with application JWT
+- [ ] Caching and cache invalidation
+- [ ] Asynchronous processing
+- [ ] Specialization demo and design-choice explanation
 
 ## T03-M05: Production Readiness
 
--   [ ] System design
--   [ ] Automated testing and quality review
--   [ ] API documentation
--   [ ] Deployment
+- [ ] System design
+- [ ] Automated testing and quality review
+- [ ] API documentation
+- [ ] Deployment
 
 ## T03-M06: Capstone
 
--   [ ] LedgerX payment-processing backend
--   [ ] Payment lifecycle and state management
--   [ ] Idempotency and transaction safety
--   [ ] Double-entry ledger
--   [ ] Webhooks and retry handling
--   [ ] Reconciliation and audit logging
--   [ ] Final demonstration
+- [ ] LedgerX payment-processing backend
+- [ ] Payment lifecycle and state management
+- [ ] Idempotency and transaction safety
+- [ ] Double-entry ledger
+- [ ] Webhooks and retry handling
+- [ ] Reconciliation and audit logging
+- [ ] Final demonstration
 
-------------------------------------------------------------------------
+---
 
 # Current Project
 
 ## Task Manager REST API
 
-**Status:** The Task Manager backend now includes CRUD endpoints,
-DTO-based request and response handling with MapStruct, User--Task
-relationships, service-layer transaction management, validation,
-centralized exception handling and automated tests. Security includes
-database-backed authentication, BCrypt password hashing, JWT
-authentication, database-backed roles, role-based endpoint restrictions
-and service-layer task ownership checks.
+**Status:** The Task Manager backend now supports local authentication using Spring Security, database-backed users, BCrypt password hashing, JWT authentication, database-backed roles, role-based endpoint restrictions and resource ownership checks.
+
+Google OAuth2 login has also been integrated into the application. Following successful Google authentication, the application retrieves the user's Google account information, creates an application user when necessary and generates its own Bearer JWT.
+
+The existing JWT authentication mechanism continues to handle subsequent protected API requests.
 
 ### Current Architecture
 
--   **Entity:** Represents the Task and User database models, including
-    the user's role.
--   **Repository:** Handles database operations through Spring Data JPA.
--   **Service:** Contains application logic, coordinates repository and
-    mapper operations, and enforces task ownership.
--   **Controller:** Exposes REST endpoints and obtains the authenticated
-    user through `@AuthenticationPrincipal`.
--   **DTOs:** Define API request and response structures without
-    allowing clients to supply trusted ownership or role information.
--   **Mapper:** Uses MapStruct to convert between DTOs and entities.
--   **Exception Handler:** Centralizes application exception handling.
--   **Security Configuration:** Configures Spring Security, stateless
-    request handling, public routes, administrator-only routes and
-    authenticated routes.
--   **Authentication Provider:** Uses database-backed authentication
-    through `DaoAuthenticationProvider` and `UserDetailsService`.
--   **Password Encoder:** Uses a centralized BCrypt-backed
-    `PasswordEncoder` bean.
--   **JWT Filter:** Extracts and validates incoming Bearer tokens and
-    establishes the authenticated principal for protected requests.
--   **User Principal:** Exposes the authenticated user's identity and
-    granted authorities.
--   **Role Model:** Uses `USER` and `ADMIN` roles, stored as strings in
-    the database and exposed to Spring Security using the `ROLE_`
-    prefix.
--   **Ownership Authorization:** Ensures task retrieval, updates and
-    deletion are restricted to the authenticated owner.
--   **Tests:** Cover service logic, repository behaviour, controller
-    security, registration, login, JWT authentication, RBAC and resource
-    ownership. The full test suite currently passes with 65 tests and 0
-    failures.
+- **Entity:** Represents the User and Task database models, including user roles.
+- **Repository:** Handles database operations through Spring Data JPA.
+- **Service:** Contains application logic, coordinates repository and mapper operations, and enforces task ownership.
+- **Controller:** Exposes REST endpoints and obtains authenticated users through `@AuthenticationPrincipal`.
+- **DTOs:** Define API request and response structures without exposing trusted ownership or role information.
+- **Mapper:** Uses MapStruct to convert between DTOs and entities.
+- **Exception Handler:** Centralizes application exception handling.
+- **Security Configuration:** Configures Spring Security, stateless JWT authentication, public routes, administrator-only routes and authenticated routes.
+- **Authentication Provider:** Uses database-backed authentication through `DaoAuthenticationProvider` and `UserDetailsService`.
+- **Password Encoder:** Uses a centralized BCrypt-backed `PasswordEncoder` bean.
+- **JWT Filter:** Extracts and validates incoming Bearer tokens and establishes the authenticated principal.
+- **User Principal:** Exposes the authenticated user's identity and granted authorities.
+- **Role Model:** Uses `USER` and `ADMIN` roles, stored as strings in the database and exposed to Spring Security using the `ROLE_` prefix.
+- **Ownership Authorization:** Ensures task retrieval, updates and deletion are restricted to the authenticated owner.
+- **OAuth2 Login:** Uses Google as an external identity provider through Spring Security OAuth2 Login.
+- **JWT Integration:** Generates the application's own JWT following successful Google authentication, allowing the existing JWT security workflow to handle protected API requests.
 
-------------------------------------------------------------------------
+---
 
 # Next Steps
 
-## Immediate Next Steps -- T03-M04
+## Immediate Next Steps — T03-M04
 
-### 1. OAuth 2.0 Fundamentals
+### 1. Caching and Cache Invalidation
 
--   Understand the purpose of OAuth 2.0 and the roles of the resource
-    owner, client, authorization server and resource server.
--   Study the Authorization Code flow.
--   Understand scopes, access tokens, refresh tokens and PKCE.
--   Understand the difference between OAuth 2.0 and JWT.
--   Explore how OAuth 2.0 concepts integrate with Spring Security.
+- Understand why caching is used in backend applications.
+- Learn the Spring Cache abstraction and caching annotations.
+- Understand cache keys, TTL and eviction.
+- Study cache invalidation and consistency between the cache and database.
+- Implement and verify a suitable caching use case in the Task Manager backend.
 
-### 2. Caching and Cache Invalidation
+### 2. Asynchronous Processing
 
--   Understand why caching is used in backend applications.
--   Learn the Spring Cache abstraction and caching annotations.
--   Understand cache keys, TTL and eviction.
--   Study cache invalidation and consistency between the cache and
-    database.
--   Implement and verify a suitable caching use case in the Task Manager
-    backend.
+- Understand synchronous and asynchronous execution.
+- Learn asynchronous processing using `@Async` and `CompletableFuture`.
+- Understand `ThreadPoolTaskExecutor`, thread-pool sizing and execution behaviour.
+- Study exception handling and common pitfalls in asynchronous methods.
+- Implement a suitable background-processing use case.
 
-### 3. Asynchronous Processing
+### 3. Specialization Evidence
 
--   Understand synchronous and asynchronous execution.
--   Learn asynchronous processing using `@Async` and
-    `CompletableFuture`.
--   Understand `ThreadPoolTaskExecutor`, thread-pool sizing and
-    execution behaviour.
--   Study exception handling and common pitfalls in asynchronous
-    methods.
--   Implement a suitable background-processing use case.
-
-### 4. Specialization Evidence
-
--   Demonstrate the completed JWT authentication and RBAC
-    implementation.
--   Demonstrate that users can access only their own tasks.
--   Demonstrate the OAuth, caching and asynchronous-processing features
-    as they are completed.
--   Prepare a short explanation of the design choices made for each
-    specialization topic.
--   Maintain clean Git commits and update the Daily Learning Log with
-    verifiable milestone evidence.
+- Demonstrate local JWT authentication and Google OAuth2 login.
+- Demonstrate RBAC and resource ownership restrictions.
+- Explain how external authentication integrates with the application's internal JWT workflow.
+- Demonstrate caching and asynchronous-processing features as they are completed.
+- Prepare short explanations of the design choices made for each specialization topic.
+- Maintain clean Git commits and update the Daily Learning Log with verifiable milestone evidence.
