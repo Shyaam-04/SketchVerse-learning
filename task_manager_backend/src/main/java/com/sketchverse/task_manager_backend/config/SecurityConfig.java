@@ -41,7 +41,7 @@ public class SecurityConfig {
     //always create a bean so that dependency injection can be performed
     @Bean
     //our own custom SecurityFilterChain that we want to configure
-    public SecurityFilterChain securityFilterChain(HttpSecurity httpRequest) throws Exception
+    public SecurityFilterChain securityFilterChain(HttpSecurity httpRequest, OAuth2LoginSuccessHandler oAuth2LoginSuccessHandler) throws Exception
     {
         httpRequest.csrf(customizer -> customizer.disable()); //disabling the csrf
         
@@ -60,6 +60,10 @@ public class SecurityConfig {
 
         //httpBasic creates a pop up to enter username and password when our http is stateless as default login form cannot be used
         httpRequest.httpBasic(Customizer.withDefaults());
+        
+        //this is what helps clients log in using OAuth2 and retrieve the email and the name
+        httpRequest.oauth2Login(oauth -> oauth
+        .successHandler(oAuth2LoginSuccessHandler));
 
         //we make our http stateless so that we dont need to worry about the session id during each request
         httpRequest.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));

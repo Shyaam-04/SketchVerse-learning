@@ -23,6 +23,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.sketchverse.task_manager_backend.config.OAuth2LoginSuccessHandler;
 import com.sketchverse.task_manager_backend.config.SecurityConfig;
 import com.sketchverse.task_manager_backend.dto.TaskResponseDTO;
 import com.sketchverse.task_manager_backend.dto.UserRequestDTO;
@@ -62,6 +63,10 @@ class UserControllerTest {
 
     @MockitoBean
     private MyUserDetailsService myUserDetailsService;
+
+    //needed by SecurityConfig for "Login with Google"
+    @MockitoBean
+    private OAuth2LoginSuccessHandler oAuth2LoginSuccessHandler;
 
     // ---------- POST /api/register (open to everyone) ----------
 

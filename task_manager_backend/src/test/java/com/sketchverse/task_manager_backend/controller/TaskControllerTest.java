@@ -31,6 +31,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.sketchverse.task_manager_backend.config.OAuth2LoginSuccessHandler;
 import com.sketchverse.task_manager_backend.config.SecurityConfig;
 import com.sketchverse.task_manager_backend.dto.TaskRequestDTO;
 import com.sketchverse.task_manager_backend.dto.TaskResponseDTO;
@@ -65,6 +66,10 @@ class TaskControllerTest {
 
     @MockitoBean
     private MyUserDetailsService myUserDetailsService;
+
+    //needed by SecurityConfig for "Login with Google"
+    @MockitoBean
+    private OAuth2LoginSuccessHandler oAuth2LoginSuccessHandler;
 
     // ---------- GET /api/tasks (ADMIN only) ----------
 

@@ -1,0 +1,14 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        
+        {
+            "type": "java",
+            "name": "Task Manager Backend",
+            "request": "launch",
+            "mainClass": "com.sketchverse.task_manager_backend.TaskManagerBackendApplication",
+            "projectName": "task_manager_backend",
+            "cwd": "${workspaceFolder}/task_manager_backend"
+        }
+    ]
+}
