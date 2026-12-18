@@ -45,7 +45,6 @@ public class SecurityConfig {
     {
         httpRequest.csrf(customizer -> customizer.disable()); //disabling the csrf
         
-        //this means that we every request should be authenticated and authorized
         httpRequest.authorizeHttpRequests(request -> request
             .requestMatchers(HttpMethod.POST, "/api/login", "/api/register")
             .permitAll()

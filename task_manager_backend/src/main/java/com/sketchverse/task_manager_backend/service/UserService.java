@@ -3,6 +3,9 @@ package com.sketchverse.task_manager_backend.service;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -38,6 +41,8 @@ public class UserService {
     }
 
     @Transactional
+    //we use CacheEvict before createUser as a new user will be added so we clear the whole cache when a user is created, and when getAllUsers is triggered again all the users come again
+    @CacheEvict(value = "users", allEntries = true)
     public UserResponseDTO createUser(UserRequestDTO userRequest)
     {
         if(userRepo.findByEmail(userRequest.getEmail()).isPresent()){
@@ -50,6 +55,8 @@ public class UserService {
         return userResponse;
     }
 
+    //enabling caching
+    @Cacheable(value = "users") //when we dont set a key, spring uses a default empty key
     public List<UserResponseDTO> getAllUsers()
     {
         List<User> users = userRepo.findAll();

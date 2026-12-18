@@ -35,7 +35,7 @@ public class JWTService {
             throw new InvalidTaskInputException("No such algorithm found!");
         }
     }
-
+    //generating the authenticated jwt bearer token
     public String generateToken(String username) 
     {
         //claims that we need to add to our jwt key

@@ -3,7 +3,11 @@ package com.sketchverse.task_manager_backend.service;
 import java.util.ArrayList;
 import java.util.List;
 
-
+import org.hibernate.annotations.Cache;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -57,7 +61,8 @@ public class TaskService {
         }
         return task;
     }
-
+    //we cache the getTaskById using userId and taskId as we need both information to pass the ownership check
+    @Cacheable(value = "tasks", key = "#userId + ':' + #id")
     public TaskResponseDTO getTaskById(Long id, Long userId)
     {
         Task task = getOwnedTask(id, userId);
@@ -66,7 +71,7 @@ public class TaskService {
         return taskResponse;
 
     }
-
+    @Cacheable(value = "userTasks", key = "#userId")
     public List<TaskResponseDTO> getTasksByUserId(Long userId)
     {
         User user = userRepo.findById(userId).orElseThrow(()->
@@ -86,6 +91,7 @@ public class TaskService {
     //NOTE: for single write, update, delete dont need to use transaction as .save() or .delete()
     //already have their own transaction proxy with them
     @Transactional
+    @Caching(evict = {@CacheEvict(value = "userTasks", key = "#userId")})
     public TaskResponseDTO addTask(TaskRequestDTO task, Long userId)
     {
         User user = userRepo.findById(userId).orElseThrow(()->
@@ -99,6 +105,7 @@ public class TaskService {
     }
 
     @Transactional
+    @Caching(put = {@CachePut(value = "tasks", key = "#userId + ':' + #taskId")}, evict = {@CacheEvict(value = "userTasks", key = "#userId")})
     public TaskResponseDTO updateTask(TaskRequestDTO requestTask, Long taskId, Long userId)
     {
         Task existingTask = getOwnedTask(taskId, userId);
@@ -116,6 +123,7 @@ public class TaskService {
     }
 
     @Transactional //we read for id and then delete. READ+WRITE
+    @Caching(evict = {@CacheEvict(value = "tasks", key = "#userId + ':' + #id"), @CacheEvict(value = "userTasks", key = "#userId")})
     public void deleteTask(Long id, Long userId)
     {
         Task task = getOwnedTask(id, userId);
