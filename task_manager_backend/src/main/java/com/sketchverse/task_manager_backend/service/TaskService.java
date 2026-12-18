@@ -98,6 +98,11 @@ public class TaskService {
             new InvalidTaskInputException("User not found!")
         );
         Task requestTask = taskMapper.mapTaskRequestToTask(task);
+        if(requestTask.getStatus() == null)
+        {
+            requestTask.setStatus(TaskStatus.PENDING);
+        }
+       
         requestTask.setUser(user);
         Task savedTask = repo.save(requestTask);
         TaskResponseDTO taskReponse = taskMapper.mapTaskToTaskResponse(savedTask);
