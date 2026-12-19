@@ -8,6 +8,7 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.Caching;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,12 +31,14 @@ public class TaskService {
     private final TaskRepo repo;
     private final UserRepo userRepo;
     private final TaskMapper taskMapper;
+    private final AsyncNotificationService asyncNotificationService;
 
-    public TaskService(TaskRepo repo, UserRepo userRepo, TaskMapper taskMapper)
+    public TaskService(TaskRepo repo, UserRepo userRepo, TaskMapper taskMapper, AsyncNotificationService asyncNotificationService)
     {
         this.repo = repo;
         this.userRepo = userRepo;
         this.taskMapper = taskMapper;
+        this.asyncNotificationService = asyncNotificationService;
     }
 
     public List<TaskResponseDTO> getAllTasks()
@@ -105,6 +108,7 @@ public class TaskService {
        
         requestTask.setUser(user);
         Task savedTask = repo.save(requestTask);
+        asyncNotificationService.sendTaskCreatedNotification(savedTask.getTitle(), user.getUserId());
         TaskResponseDTO taskReponse = taskMapper.mapTaskToTaskResponse(savedTask);
         return taskReponse;
     }
