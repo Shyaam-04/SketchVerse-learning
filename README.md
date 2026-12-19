@@ -1,251 +1,146 @@
 # Sketchverse Interns 2027
 
 ## Track
+**T03 – Backend Engineering**
 
-**T03 — Backend Engineering**
+## Learning Goal
+Understand asynchronous processing in Spring Boot and implement background event handling to improve API responsiveness. Learn thread-pool management and transaction-aware event handling.
 
-## Day 12 — Caching and Redis Integration
-
-### What I Learned
-
-**1. Caching Fundamentals**
-
-- Understanding what caching is and why it is important in backend applications.
-- Learning how caching reduces repeated database queries and improves application response times.
-- Understanding cache hits and cache misses.
-- Learning how cache keys and cached values work.
-- Understanding cache invalidation and eviction.
-- Learning about Time To Live (TTL) and cache expiration.
-- Understanding the relationship between caching, database load and application performance.
-
-**2. Spring Boot Simple Caching**
-
-- Understanding Spring Boot's caching abstraction.
-- Learning how `@EnableCaching` enables caching support in a Spring Boot application.
-- Understanding how `@Cacheable` stores method results and reuses cached values for subsequent requests.
-- Learning how `@CachePut` updates cached values.
-- Understanding how `@CacheEvict` removes entries from the cache.
-- Learning the role of `CacheManager` in managing cache instances.
-- Understanding how to configure a CacheManager under the application's configuration package.
-- Learning why caching should generally be implemented at the service layer.
-
-**3. Redis Caching**
-
-- Understanding what Redis is and why it is commonly used as a caching solution.
-- Learning how Redis works as an external in-memory data store.
-- Understanding how Redis can be integrated with Spring Boot.
-- Learning how Spring Boot can use Redis as a cache provider.
-- Understanding the difference between application-level in-memory caching and centralized Redis caching.
-- Learning how Redis allows multiple application instances to share cached data.
-- Understanding Redis use cases in distributed backend applications.
-
-**4. Simple In-Memory Caching vs Redis**
-
-- Understanding the storage differences between simple in-memory caching and Redis.
-- Learning why local in-memory caching is limited to an individual application instance.
-- Understanding how Redis provides a centralized cache accessible across multiple application instances.
-- Comparing the setup complexity and practical use cases of both approaches.
-- Understanding when simple caching is sufficient and when Redis becomes a better choice.
-
-**5. Spring Boot Scheduling Fundamentals**
-
-- Understanding the purpose of scheduling in backend applications.
-- Learning how scheduled tasks can execute automatically at specified intervals or times.
-- Understanding the difference between scheduling and TTL.
-- Learning the role of `@EnableScheduling` and `@Scheduled`.
-- Understanding fixed-rate, fixed-delay and cron-based scheduling concepts.
-- Understanding how scheduled jobs can be used for periodic background operations.
-
-### What I Implemented
-
-**1. Spring Boot Simple Caching**
-
-- Implemented simple in-memory caching in the Task Management application.
-- Configured caching support in the Spring Boot application.
-- Created a CacheManager configuration under the application's `/config` package.
-- Applied caching using Spring's caching abstraction.
-- Explored and implemented the caching methods provided by Spring Cache, including `@Cacheable`, `@CachePut` and `@CacheEvict`.
-- Understood how cached method results can prevent unnecessary repeated database operations.
-
-**2. Redis Caching Integration**
-
-- Integrated Redis caching with the Spring Boot application.
-- Configured the application to use Redis as its caching solution.
-- Implemented Redis-backed caching.
-- Explored how cached data is stored and retrieved through Redis.
-- Understood how Redis differs from the application's local in-memory cache.
-
-**3. Caching Comparison and Practical Understanding**
-
-- Implemented and explored both simple in-memory caching and Redis caching.
-- Compared the behaviour and use cases of both caching approaches.
-- Understood the importance of selecting an appropriate caching strategy based on application requirements.
-- Understood the importance of cache invalidation and maintaining consistency between cached data and the database.
-
-### Day 12 Outcome
-
-The Task Management application now includes practical implementations of both simple in-memory caching and Redis-based caching.
-
-The implementation provided an understanding of how Spring Boot's caching abstraction works, how cached method results can reduce repeated database access, and how CacheManager manages cache configurations.
-
-The exploration of Redis also established an understanding of centralized caching and why it is useful when applications run across multiple instances.
-
-Additionally, the learning established the distinction between TTL-based expiration and scheduled execution, along with the fundamentals of Spring Boot scheduling.
-
-Day 12 completes the initial caching and Redis learning and implementation work for the current specialization exercise.
+## Technology Stack
+- Java
+- Spring Boot 4.x
+- Spring Data JPA
+- PostgreSQL
+- Spring Async (`@Async`)
+- `ThreadPoolTaskExecutor`
+- Spring Application Events
+- Spring Transaction Management
 
 ---
 
-# Internship Progress
+## Daily Learning Log
 
-## T03-M01: Common Foundation
+### Day 13 – Asynchronous Processing and Transactional Event Handling
 
-- [x] Environment setup
-- [x] Git/GitHub workflow
-- [x] Setup checklist and learning note
+**Date:** 19 December 2026
 
-## T03-M02: Core Fundamentals
+### 1. Topics Covered
 
-- [x] Object-Oriented Programming
-- [x] Data Structures and Algorithms
-- [x] SQL fundamentals
-- [x] HTTP fundamentals
+- Synchronous vs asynchronous processing.
+- Asynchronous execution using Spring Boot's `@Async`.
+- Background execution using separate threads.
+- Thread-pool configuration and behaviour.
+- `ThreadPoolTaskExecutor` and its configuration parameters.
+- Spring application events and asynchronous event handlers.
+- `@TransactionalEventListener`.
+- Transaction phases and transaction-aware event handling.
+- Understanding the importance of executing event listeners after successful transaction completion.
 
-## T03-M03: Applied Development
+### 2. Practical Implementation
 
-- [x] Spring Boot fundamentals
-- [x] REST API development
-- [x] Spring Data JPA and Hibernate
-- [x] Bean Validation
-- [x] Custom and global exception handling
-- [x] DTO-based API design
-- [x] MapStruct integration
-- [x] JPA entity relationships
-- [x] Transaction management
-- [x] JPA fetch strategies and Hibernate fundamentals
-- [x] N+1 query problem and optimization concepts
-- [x] Service-layer unit testing using JUnit and Mockito
-- [x] Repository and entity testing
-- [x] Controller testing using MockMvc
-- [x] Application integration testing
-- [x] Task Manager applied exercise
-- [x] Final M03 review and evidence organization
+Implemented asynchronous notification functionality in the existing Task Management Backend application.
 
-## T03-M04: Advanced Specialization
+**Feature:** Asynchronous notification after task creation.
 
-- [x] Basic Spring Security configuration
-- [x] HTTP Basic authentication
-- [x] Database-backed authentication using UserDetailsService
-- [x] BCrypt password hashing
-- [x] Centralized PasswordEncoder configuration
-- [x] JWT authentication filter implementation
-- [x] JWT extraction and validation
-- [x] JWT filter integration into SecurityFilterChain
-- [x] End-to-end JWT authentication and verification
-- [x] Role-Based Access Control (RBAC)
-- [x] User-level resource authorization and task ownership
-- [x] OAuth 2.0 fundamentals
-- [x] Google OAuth2 login integration
-- [x] OAuth2 authentication integrated with application JWT
-- [x] Caching fundamentals and Spring Cache abstraction
-- [x] Simple in-memory caching and CacheManager configuration
-- [x] Redis integration and Redis-based caching
-- [ ] Practical verification of cache invalidation and expiration behaviour
-- [ ] Asynchronous processing
-- [ ] Specialization demo and design-choice explanation
+- Integrated asynchronous notification functionality into the task creation operation.
+- Implemented an asynchronous event handler to process notifications independently of the HTTP request.
+- Simulated notification processing with a 3-second delay.
+- Configured a custom thread pool using `ThreadPoolTaskExecutor`.
+- Configured core pool size, maximum pool size, queue capacity and custom thread naming.
+- Implemented `@TransactionalEventListener` for the same task notification scenario.
+- Studied the theoretical concepts behind transactional event listeners and their relationship with database transaction completion.
 
-## T03-M05: Production Readiness
+### 3. Thread Pool Configuration
 
-- [ ] System design
-- [ ] Automated testing and quality review
-- [ ] API documentation
-- [ ] Deployment
+Created a separate `AsyncConfig` configuration class.
 
-## T03-M06: Capstone
+**Configuration details:**
 
-- [ ] LedgerX payment-processing backend
-- [ ] Payment lifecycle and state management
-- [ ] Idempotency and transaction safety
-- [ ] Double-entry ledger
-- [ ] Webhooks and retry handling
-- [ ] Reconciliation and audit logging
-- [ ] Final demonstration
+| Parameter | Configured Value | Purpose |
+|---|---:|---|
+| Core pool size | 5 | Core worker threads |
+| Maximum pool size | 10 | Maximum worker threads |
+| Queue capacity | 25 | Maximum queued tasks |
+| Thread name prefix | `AsyncThread-` | Identifies background worker threads |
 
----
+**Key learning:**
 
-# Current Project
+- Thread pools manage background tasks using reusable worker threads.
+- Tasks are submitted to the executor for execution.
+- Tasks wait in the queue when core worker threads are occupied.
+- The pool can grow beyond its core size when the queue becomes full, up to its configured maximum.
+- Additional tasks are subject to the executor's rejection policy when both the maximum thread count and queue capacity are exhausted.
 
-## Task Manager REST API
+### 4. Synchronous vs Asynchronous Execution – Comparison
 
-**Status:** The Task Manager backend now supports local authentication using Spring Security, database-backed users, BCrypt password hashing, JWT authentication, database-backed roles, role-based endpoint restrictions and resource ownership checks.
+Tested the task creation operation with and without asynchronous execution.
 
-Google OAuth2 login has also been integrated into the application. Following successful Google authentication, the application retrieves the user's Google account information, creates an application user when necessary and generates its own Bearer JWT.
+| Metric | With `@Async` | Without `@Async` |
+|---|---:|---:|
+| API Response Time | **0.26 seconds** | **3.28 seconds** |
+| Executing Thread | `AsyncThread-1` | `http-nio-8081-exec-2` |
 
-The existing JWT authentication mechanism continues to handle subsequent protected API requests.
+**Observation:**
 
-Caching has now been introduced into the application through both Spring Boot's simple in-memory caching and Redis-based caching. This provides practical experience with reducing repeated database access and understanding different caching strategies.
+- With asynchronous execution, the API returned without waiting for the 3-second notification operation.
+- Without asynchronous execution, the HTTP request thread remained occupied until the notification operation completed.
+- The experiment demonstrated how background execution can reduce API response latency when handling independent operations.
 
-### Current Architecture
+### 5. Key Learnings
 
-- **Entity:** Represents the User and Task database models, including user roles.
-- **Repository:** Handles database operations through Spring Data JPA.
-- **Service:** Contains application logic, coordinates repository and mapper operations, enforces task ownership and incorporates caching where appropriate.
-- **Controller:** Exposes REST endpoints and obtains authenticated users through `@AuthenticationPrincipal`.
-- **DTOs:** Define API request and response structures without exposing trusted ownership or role information.
-- **Mapper:** Uses MapStruct to convert between DTOs and entities.
-- **Exception Handler:** Centralizes application exception handling.
-- **Security Configuration:** Configures Spring Security, stateless JWT authentication, public routes, administrator-only routes and authenticated routes.
-- **Authentication Provider:** Uses database-backed authentication through `DaoAuthenticationProvider` and `UserDetailsService`.
-- **Password Encoder:** Uses a centralized BCrypt-backed `PasswordEncoder` bean.
-- **JWT Filter:** Extracts and validates incoming Bearer tokens and establishes the authenticated principal.
-- **User Principal:** Exposes the authenticated user's identity and granted authorities.
-- **Role Model:** Uses `USER` and `ADMIN` roles, stored as strings in the database and exposed to Spring Security using the `ROLE_` prefix.
-- **Ownership Authorization:** Ensures task retrieval, updates and deletion are restricted to the authenticated owner.
-- **OAuth2 Login:** Uses Google as an external identity provider through Spring Security OAuth2 Login.
-- **JWT Integration:** Generates the application's own JWT following successful Google authentication, allowing the existing JWT security workflow to handle protected API requests.
-- **Cache Configuration:** Configures caching through a CacheManager under the application's configuration package.
-- **Simple Caching:** Uses Spring's caching abstraction to cache frequently accessed service method results.
-- **Redis Caching:** Uses Redis as an external cache provider for centralized cache storage.
+- Asynchronous execution allows independent operations to run without blocking the original request.
+- `@Async` enables background method execution through Spring's asynchronous execution support.
+- Thread pools help manage background execution using a controlled set of worker threads.
+- `ThreadPoolTaskExecutor` provides configuration for core threads, maximum threads and queue capacity.
+- Spring application events help decouple event publishers from event listeners.
+- `@TransactionalEventListener` allows event listeners to execute at specific transaction phases.
+- `AFTER_COMMIT` ensures that the listener executes after the publishing transaction successfully commits.
 
 ---
 
-# Next Steps
+## Internship Progress
 
-## Immediate Next Steps — T03-M04
+### T03-M04 – Advanced Backend Specialization
 
-### 1. Asynchronous Processing
+**Progress made today:**
+- [x] Studied synchronous and asynchronous processing.
+- [x] Implemented asynchronous execution using `@Async`.
+- [x] Implemented asynchronous event handling.
+- [x] Configured a custom thread pool using `ThreadPoolTaskExecutor`.
+- [x] Compared synchronous and asynchronous API response times.
+- [x] Implemented `@TransactionalEventListener`.
+- [x] Studied transaction-aware event handling theoretically.
 
-- Understand synchronous and asynchronous execution.
-- Learn asynchronous processing using `@Async` and `CompletableFuture`.
-- Understand `ThreadPoolTaskExecutor`, thread-pool sizing and execution behaviour.
-- Study exception handling and common pitfalls in asynchronous methods.
-- Understand how asynchronous execution interacts with transactions.
-- Implement a suitable background-processing use case in the Task Manager backend.
+---
 
-### 2. Scheduling and Background Execution
+## Capstone Connection – LedgerX
 
-- Study Spring Boot scheduling using `@EnableScheduling` and `@Scheduled`.
-- Understand fixed rate, fixed delay and cron expressions.
-- Learn how scheduled tasks execute independently of incoming API requests.
-- Understand the difference between scheduling, asynchronous execution and TTL.
-- Explore practical use cases for periodic background jobs.
-- Understand the limitations of in-memory scheduled tasks and when persistent background processing is required.
+The concepts learned today are relevant to LedgerX's reliable event-processing architecture.
 
-### 3. Cache Consistency and Verification
+- Asynchronous execution provides a foundation for processing independent background operations.
+- Thread-pool management helps control background task execution.
+- Event-driven processing helps decouple business operations from subsequent actions.
+- Transaction-aware event handling introduces the importance of executing events in relation to database transaction completion.
 
-- Verify cache hits and misses through practical testing.
-- Test cache invalidation after database updates and deletions.
-- Understand how TTL-based expiration works with the selected cache provider.
-- Explore how stale cached data can affect API responses.
-- Understand Redis failure scenarios and cache consistency considerations.
-- Avoid caching financial balances or other critical data without a clear consistency strategy.
+These concepts will be useful when implementing LedgerX's transactional outbox and reliable background processing.
 
-### 4. Specialization Evidence
+---
 
-- Demonstrate local JWT authentication and Google OAuth2 login.
-- Demonstrate RBAC and resource ownership restrictions.
-- Explain how external authentication integrates with the application's internal JWT workflow.
-- Demonstrate simple in-memory caching and Redis caching.
-- Demonstrate asynchronous processing and scheduling features as they are completed.
-- Explain the design choices made for authentication, authorization, caching and background execution.
-- Maintain clean Git commits and update the Daily Learning Log with verifiable milestone evidence.
+## Evidence
+
+**Task Management Backend – Day 13**
+
+- Asynchronous task notification implementation.
+- Custom thread-pool configuration.
+- Synchronous vs asynchronous execution comparison.
+- `@TransactionalEventListener` implementation.
+
+**Performance observation:**
+- Asynchronous response: 0.26 seconds.
+- Synchronous response: 3.28 seconds.
+
+---
+
+## Next Steps
+
+Continue learning advanced asynchronous processing concepts, including `CompletableFuture`, asynchronous exception handling, thread-pool saturation and rejection policies.
