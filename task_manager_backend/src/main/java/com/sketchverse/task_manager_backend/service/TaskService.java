@@ -8,12 +8,14 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.Caching;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.sketchverse.task_manager_backend.dto.TaskRequestDTO;
 import com.sketchverse.task_manager_backend.dto.TaskResponseDTO;
+import com.sketchverse.task_manager_backend.event.TaskCreatedEvent;
 import com.sketchverse.task_manager_backend.exception.InvalidTaskInputException;
 import com.sketchverse.task_manager_backend.exception.TaskNotFoundException;
 import com.sketchverse.task_manager_backend.exception.UserNotFoundException;
@@ -31,14 +33,16 @@ public class TaskService {
     private final TaskRepo repo;
     private final UserRepo userRepo;
     private final TaskMapper taskMapper;
-    private final AsyncNotificationService asyncNotificationService;
 
-    public TaskService(TaskRepo repo, UserRepo userRepo, TaskMapper taskMapper, AsyncNotificationService asyncNotificationService)
+    //publisher is published notifying that the listener has to listen
+    private final ApplicationEventPublisher publisher;
+
+    public TaskService(TaskRepo repo, UserRepo userRepo, TaskMapper taskMapper, ApplicationEventPublisher publisher)
     {
         this.repo = repo;
         this.userRepo = userRepo;
         this.taskMapper = taskMapper;
-        this.asyncNotificationService = asyncNotificationService;
+        this.publisher = publisher;
     }
 
     public List<TaskResponseDTO> getAllTasks()
@@ -95,6 +99,7 @@ public class TaskService {
     //already have their own transaction proxy with them
     @Transactional
     @Caching(evict = {@CacheEvict(value = "userTasks", key = "#userId")})
+
     public TaskResponseDTO addTask(TaskRequestDTO task, Long userId)
     {
         User user = userRepo.findById(userId).orElseThrow(()->
@@ -108,7 +113,7 @@ public class TaskService {
        
         requestTask.setUser(user);
         Task savedTask = repo.save(requestTask);
-        asyncNotificationService.sendTaskCreatedNotification(savedTask.getTitle(), user.getUserId());
+        publisher.publishEvent(new TaskCreatedEvent(savedTask.getTitle(), userId));
         TaskResponseDTO taskReponse = taskMapper.mapTaskToTaskResponse(savedTask);
         return taskReponse;
     }
