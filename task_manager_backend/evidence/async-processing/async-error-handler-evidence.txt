@@ -1,0 +1,15 @@
+# Asynchronous processing evidence (error handling)
+# Captured: 2026-12-20 15:53:49 from a separate test run of the app (http://localhost:8081).
+# For this run only, the listener was forced to fail with: throw new RuntimeException("mock failure");
+# This was done in a temporary copy of the code, NOT in the project source.
+
+POST /api/tasks {"title":"async error evidence"} -> HTTP 201 in 0.228775 seconds   (task still saved, id 23)
+
+## Application console: output of our AsyncUncaughtExceptionHandler (AsyncConfig)
+Async error in method: sendTaskCreatedNotification
+Error message: mock failure
+Parameters: [TaskCreatedEvent[taskTitle=async error evidence, userId=7]]
+
+-> The failure happened in the background after the response, so the client still got 201.
+   The listener returns void and has no try/catch, so the error reached our global handler,
+   which logged the method, the message and the exact event.

@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{baseUrl}}/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "username": "{{username}}",
+      "email": "yourname@gmail.com",
+      "password": "{{password}}"
+    }
+auth:
+  type: noauth
+order: 1000

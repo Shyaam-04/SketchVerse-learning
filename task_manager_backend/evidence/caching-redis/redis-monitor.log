@@ -1,0 +1,36 @@
+# redis-cli MONITOR output while the requests in caching-evidence.txt were sent
+# Only the application's own Redis commands are shown. Long JSON values are shortened.
+
+
+----- STEP: GET my tasks #1 (cache miss)
+  "GET" "userTasks::7"
+  "SET" "userTasks::7" "[\"java.util.ArrayList\",[]]" "PX" "600000"
+
+----- STEP: GET my tasks #2 (cache hit)
+  "GET" "userTasks::7"
+
+----- STEP: POST task (evicts userTasks::7)
+  "UNLINK" "userTasks::7"
+
+----- STEP: GET task #1 (cache miss)
+  "GET" "tasks::7:21"
+  "SET" "tasks::7:21" "{\"@class\":\"com.sketchverse.task_manager_backend.dto.TaskResponseDT ..." "PX" "600000"
+
+----- STEP: GET task #2 (cache hit)
+  "GET" "tasks::7:21"
+
+----- STEP: GET my tasks (refill list)
+  "GET" "userTasks::7"
+  "SET" "userTasks::7" "[\"java.util.ArrayList\",[{\"@class\":\"com.sketchverse.task_manager_ ..." "PX" "600000"
+
+----- STEP: ADMIN GET /api/users (fills users cache)
+  "GET" "users::SimpleKey []"
+  "SET" "users::SimpleKey []" "[\"java.util.ArrayList\",[{\"@class\":\"com.sketchverse.task_manager_ ..." "PX" "120000"
+
+----- STEP: PUT task (CachePut tasks + evict userTasks)
+  "SET" "tasks::7:21" "{\"@class\":\"com.sketchverse.task_manager_backend.dto.TaskResponseDT ..." "PX" "600000"
+  "UNLINK" "userTasks::7"
+
+----- STEP: DELETE task (evicts both)
+  "UNLINK" "tasks::7:21"
+  "UNLINK" "userTasks::7"

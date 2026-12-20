@@ -1,0 +1,13 @@
+# Asynchronous processing evidence (normal run)
+# Captured: 2026-12-20 15:53:24 from the running app (http://localhost:8081). User 'cachedemo' (id 7).
+
+POST /api/tasks {"title":"async evidence"} -> HTTP 201 in 0.009317 seconds
+(the notification takes 3 seconds, but the response did not wait for it)
+
+## Application console
+AsyncThread-2: sending notification for task 'async evidence' (user 7)
+AsyncThread-2: notification sent for task 'async evidence'
+
+-> The notification ran on our 'AsyncThread-N' pool (notificationExecutor), after the commit
+   (@TransactionalEventListener), while the client already had its 201 response.
+   For comparison, without @Async the same request took ~3.28 s on the request thread (http-nio-...-exec-N).

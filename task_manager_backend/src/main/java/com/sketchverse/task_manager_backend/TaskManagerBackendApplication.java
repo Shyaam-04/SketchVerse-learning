@@ -2,12 +2,11 @@ package com.sketchverse.task_manager_backend;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.cache.annotation.EnableCaching;
 
 import com.sketchverse.task_manager_backend.mapper.TaskMapper;
 
+//@EnableCaching lives in config/CachingConfig, so test slices (@WebMvcTest, @DataJpaTest) don't require a CacheManager
 @SpringBootApplication
-@EnableCaching
 public class TaskManagerBackendApplication {
 
 	public static void main(String[] args) {

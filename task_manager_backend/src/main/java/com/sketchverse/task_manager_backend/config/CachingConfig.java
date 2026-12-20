@@ -2,6 +2,7 @@ package com.sketchverse.task_manager_backend.config;
 
 import java.time.Duration;
 
+import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
@@ -13,6 +14,8 @@ import org.springframework.data.redis.serializer.RedisSerializationContext;
 import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
 
 @Configuration
+//turns on caching. Kept here (not on the main class) so test slices that don't load this config don't need a CacheManager
+@EnableCaching
 public class CachingConfig {
     //configuring to be part of redis caching
     @Bean

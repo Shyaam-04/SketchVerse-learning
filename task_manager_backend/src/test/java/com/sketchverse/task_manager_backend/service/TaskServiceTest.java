@@ -21,9 +21,11 @@ import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import com.sketchverse.task_manager_backend.dto.TaskRequestDTO;
 import com.sketchverse.task_manager_backend.dto.TaskResponseDTO;
+import com.sketchverse.task_manager_backend.event.TaskCreatedEvent;
 import com.sketchverse.task_manager_backend.exception.InvalidTaskInputException;
 import com.sketchverse.task_manager_backend.exception.TaskNotFoundException;
 import com.sketchverse.task_manager_backend.exception.UserNotFoundException;
@@ -45,6 +47,10 @@ class TaskServiceTest {
 
     @Mock
     private TaskMapper taskMapper;
+
+    //addTask publishes a TaskCreatedEvent; a mock lets us check it without running the real async listener
+    @Mock
+    private ApplicationEventPublisher publisher;
 
     @InjectMocks
     private TaskService taskService;
@@ -176,6 +182,8 @@ class TaskServiceTest {
         assertSame(mappedTask, taskCaptor.getValue());
         assertSame(user, taskCaptor.getValue().getUser());
         verify(taskMapper).mapTaskToTaskResponse(savedTask);
+        //the "task created" event is published with the saved task's title and the owner's id
+        verify(publisher).publishEvent(new TaskCreatedEvent(savedTask.getTitle(), 7L));
     }
 
     @Test
@@ -190,6 +198,8 @@ class TaskServiceTest {
         assertEquals("User not found!", exception.getMessage());
         verify(repo, never()).save(any(Task.class));
         verifyNoInteractions(taskMapper);
+        //no task was created, so no notification event must be published
+        verifyNoInteractions(publisher);
     }
 
     @Test

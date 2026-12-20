@@ -1,0 +1,10 @@
+# OAuth2 (Google) evidence
+# Captured: 2026-12-20 15:52:58 from the running app (http://localhost:8081).
+
+GET /oauth2/authorization/google
+HTTP/1.1 302 
+Location: https://accounts.google.com/o/oauth2/v2/auth?response_type=code&client_id=<hidden>&scope=openid%20profile%20email&state=<random>&redirect_uri=http://localhost:8081/login/oauth2/code/google&nonce=<random>&code_challenge=<random>&code_challenge_method=S256
+
+-> The app redirects to Google's sign-in with scopes openid, profile, email.
+   After sign-in, Google calls back /login/oauth2/code/google, and OAuth2LoginSuccessHandler
+   finds or creates the user and returns our own JWT (the full browser flow is shown in the demo video).

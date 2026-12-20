@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/tasks/{{taskId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "title": "My task (updated)",
+      "description": "Updated from Postman",
+      "status": "PENDING"
+    }
+order: 4000

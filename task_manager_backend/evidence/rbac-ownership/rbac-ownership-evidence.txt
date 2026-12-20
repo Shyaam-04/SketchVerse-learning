@@ -1,0 +1,20 @@
+# RBAC + ownership evidence
+# Captured: 2026-12-20 15:52:58 from the running app (http://localhost:8081).
+# 'cachedemo' = USER (id 7), 'shyaam' = ADMIN (id 2). Task 1 belongs to another user (id 1).
+
+## RBAC: admin-only endpoints
+GET /api/users  as USER  -> HTTP 403   (expected 403)
+GET /api/users  as ADMIN -> HTTP 200   (expected 200)
+GET /api/tasks  as USER  -> HTTP 403   (expected 403)
+GET /api/tasks  as ADMIN -> HTTP 200   (expected 200)
+Fields returned by GET /api/users: ['email', 'userId', 'username'] - 6 users (no password field)
+
+## Ownership
+GET /api/tasks/1 as cachedemo (not the owner) -> HTTP 404   (expected 404)
+  body: {"error":"Task not found with id: 1"}
+GET /api/tasks/3 as shyaam (the owner)        -> HTTP 200   (expected 200)
+Owner ids in shyaam's /api/users/me/tasks     : [2]   (only their own id)
+
+Update/delete of someone else's task -> 404: covered by the automated test
+TaskManagerIntegrationTest.otherUserCannotReadUpdateOrDeleteSomeoneElsesTask (passing).
+404 (not 403) is returned on purpose, so other users cannot even learn that the task exists.

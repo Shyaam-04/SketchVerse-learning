@@ -1,0 +1,31 @@
+$kind: http-request
+url: "{{baseUrl}}/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "username": "{{username}}",
+      "password": "{{password}}"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      // The backend returns the JWT as plain text (not JSON), so we read the raw response body.
+      const token = pm.response.text().trim();
+
+      // A JWT has 3 parts separated by dots. Only save it if login succeeded.
+      if (pm.response.code === 200 && token.split('.').length === 3) {
+          pm.collectionVariables.set('token', token);
+          console.log('JWT saved to collection variable "token"');
+      } else {
+          console.warn('Login failed, token NOT saved. Response: ' + token);
+      }
+
+      pm.test('Login returned a JWT', () => pm.expect(token.split('.').length).to.eql(3));
+    language: text/javascript
+order: 2000

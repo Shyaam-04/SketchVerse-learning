@@ -1,0 +1,24 @@
+# JWT authentication evidence
+# Captured: 2026-12-20 15:52:57 from the running app (http://localhost:8081). User 'cachedemo' (role USER).
+
+## 1. Login with correct username + password -> 200 and a JWT (plain text)
+POST /api/login -> HTTP 200
+Token (shortened): eyJhbGciOiJIUzI1NiJ9.eyJz...x6ySDM5m8s
+
+## 2. Inside the JWT (decoded)
+Header : {"alg":"HS256"}
+Payload: {"sub":"cachedemo","iat":1797762177,"exp":1797763977}
+issued 15:52:57, expires 16:22:57 -> valid for 30 minutes
+
+## 3. Requests to a protected endpoint (GET /api/users/me/tasks)
+with valid token              -> HTTP 200   (expected 200)
+without token                 -> HTTP 401   (expected 401)
+tampered token                -> HTTP 500   (expected 401 - KNOWN BUG, returns 500)
+
+## 4. Failed logins
+wrong password                -> HTTP 401   (expected 401)
+username in wrong case        -> HTTP 401   (expected 401, usernames are case-sensitive)
+
+## Known bug
+A tampered/invalid token returns 500 instead of 401: JwtFilter does not catch the JWT library's SignatureException.
+The request is still rejected (no data returned); only the status code is wrong.

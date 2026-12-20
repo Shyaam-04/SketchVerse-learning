@@ -1,0 +1,27 @@
+# Redis caching evidence
+# Captured: 2026-12-20 15:53:19 from the running app (http://localhost:8081). User 'cachedemo' (id 7).
+# The matching live Redis commands are in redis-monitor.log.
+
+## Timings
+GET /api/users/me/tasks #1 (miss, from DB)   : HTTP 200 in 0.016594s
+GET /api/users/me/tasks #2 (hit, from Redis): HTTP 200 in 0.004800s
+POST /api/tasks -> created task id 21
+GET /api/tasks/21 #1 (miss): HTTP 200 in 0.006439s
+GET /api/tasks/21 #2 (hit) : HTTP 200 in 0.003925s
+
+## Keys and TTL (seconds)
+tasks::7:21  TTL=600
+userTasks::7  TTL=600
+users::SimpleKey []  TTL=120
+(expected: tasks and userTasks ~600 = 10 min, users ~120 = 2 min)
+
+## Value stored for tasks::7:21 (JSON with @class type info)
+{"@class":"com.sketchverse.task_manager_backend.dto.TaskResponseDTO","id":21,"title":"cache evidence","description":"demo","status":"PENDING","createdAt":"2026-12-20T10:23:19.644353Z","updatedAt":"2026-12-20T10:23:19.644418Z","userId":7}
+
+## After PUT /api/tasks/21
+cached title = cache evidence UPDATED | status = IN_PROGRESS   (new values)
+userTasks::7 exists? 0   (0 = evicted)
+
+## After DELETE /api/tasks/21
+tasks::7:21 exists? 0   (0 = evicted)
+userTasks::7 exists? 0   (0 = evicted)

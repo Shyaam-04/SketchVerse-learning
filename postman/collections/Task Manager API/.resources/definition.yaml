@@ -1,0 +1,12 @@
+$kind: collection
+description: "Run 'Login' once. Its script saves the JWT into the collection variable {{token}}, and every other request sends it automatically as a Bearer token (inherited from the collection). Tokens expire after 30 minutes: just run 'Login' again."
+variables:
+  baseUrl: http://localhost:8080/api
+  username: ""
+  password: ""
+  taskId: ""
+  token: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
