@@ -30,6 +30,20 @@ public class AsyncConfig implements AsyncConfigurer{
         return executor;
     }
 
+    /*
+     * GLOBAL HANDLER FOR ERRORS IN ASYNC METHODS
+     *
+     * Called automatically whenever a void @Async method throws an exception that nobody caught.
+     * (If the method catches the exception itself with try/catch, this handler is NOT called.)
+     *
+     * WHERE DO ERRORS GO?
+     *   - void @Async method              -> nobody receives the error, so Spring calls this handler
+     *   - CompletableFuture @Async method -> the error is stored INSIDE the future,
+     *                                        and the caller sees it when they call join() / exceptionally().
+     *                                        This handler is NOT called.
+     *
+     * (See AsyncNotificationService for what CompletableFuture is and why we use void there.)
+     */
     @Override
     public AsyncUncaughtExceptionHandler getAsyncUncaughtExceptionHandler()
     {
